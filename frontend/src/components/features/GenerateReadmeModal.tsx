@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, Info, Loader2, X } from "lucide-react";
 import ModelPicker, { type ModelSelection } from "./ModelPicker";
 
 export type GenerateReadmeFormData = {
+  useLlm: boolean;
   includeName: boolean;
   includeDescription: boolean;
   includeLanguage: boolean;
@@ -20,6 +21,7 @@ export type GenerateReadmeFormData = {
 type FormState = GenerateReadmeFormData;
 
 const initialFormState: FormState = {
+  useLlm: true,
   includeName: false,
   includeDescription: false,
   includeLanguage: false,
@@ -53,11 +55,10 @@ function FormCheckboxRow({
         onChange={(e) => onChange(e.target.checked)}
       />
       <span
-        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${
-          checked
-            ? "border-brand bg-brand"
-            : "border-zinc-600 bg-black/50 group-hover:border-zinc-500"
-        }`}
+        className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${checked
+          ? "border-brand bg-brand"
+          : "border-zinc-600 bg-black/50 group-hover:border-zinc-500"
+          }`}
         aria-hidden
       >
         {checked ? (
@@ -65,9 +66,8 @@ function FormCheckboxRow({
         ) : null}
       </span>
       <span
-        className={`text-sm leading-snug transition ${
-          checked ? "text-zinc-100" : "text-zinc-400 group-hover:text-white"
-        }`}
+        className={`text-sm leading-snug transition ${checked ? "text-zinc-100" : "text-zinc-400 group-hover:text-white"
+          }`}
       >
         {label}
       </span>
@@ -123,7 +123,7 @@ export default function GenerateReadmeModal({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    onSubmit(state);
+    onSubmit(state.useLlm ? state : { ...state, provider: "", model: "" });
   }
 
   if (!open) return null;
@@ -166,17 +166,26 @@ export default function GenerateReadmeModal({
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           <form className="space-y-3" onSubmit={handleSubmit}>
             {/* Seletor de provedor — só provedores com credencial ficam ativos */}
-            <div className="mb-2">
-              <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-muted">
-                Provedor de IA
-              </label>
-              <ModelPicker
-                value={{ provider: state.provider, model: state.model }}
-                onChange={setSelection}
-                onReady={setHasUsableModel}
-              />
-            </div>
+            <FormCheckboxRow
+              id={`${idPrefix}-use-llm`}
+              label="Usar LLM na geração"
+              checked={state.useLlm}
+              onChange={(v) => setState((s) => ({ ...s, useLlm: v }))}
+            />
 
+            {/* Seletor de provedor — só aparece com LLM ligado */}
+            {state.useLlm ? (
+              <div className="mb-2">
+                <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-muted">
+                  Provedor de IA
+                </label>
+                <ModelPicker
+                  value={{ provider: state.provider, model: state.model }}
+                  onChange={setSelection}
+                  onReady={setHasUsableModel}
+                />
+              </div>
+            ) : null}
             <p className="pt-1 text-sm text-zinc-400">
               Selecione as informações a incluir na geração do README:
             </p>
@@ -238,7 +247,8 @@ export default function GenerateReadmeModal({
               ) : null}
               <button
                 type="submit"
-                disabled={isSubmitting || !hasUsableModel || !state.model}
+                // disabled={isSubmitting || !hasUsableModel || !state.model}
+                disabled={isSubmitting || (state.useLlm && (!hasUsableModel || !state.model))}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-500 py-2.5 text-sm font-semibold text-black transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-70"
               >
                 {isSubmitting ? (
