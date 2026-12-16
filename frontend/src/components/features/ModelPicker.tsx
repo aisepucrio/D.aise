@@ -103,7 +103,7 @@ export default function ModelPicker({ value, onChange, onReady }: ModelPickerPro
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-stroke bg-black/30 px-4 py-3 text-sm text-zinc-500">
+      <div className="texto-corpo flex items-center gap-2 rounded-8 border border-stroke bg-surface-sunken px-4 py-3 text-muted">
         <Loader2 className="size-4 animate-spin" strokeWidth={2} />
         Carregando provedores…
       </div>
@@ -112,7 +112,7 @@ export default function ModelPicker({ value, onChange, onReady }: ModelPickerPro
 
   if (error) {
     return (
-      <p className="rounded-lg border border-rose-900/60 bg-rose-950/30 px-4 py-2.5 text-sm text-rose-400">
+      <p className="texto-corpo rounded-8 border border-danger/30 bg-danger/10 px-4 py-2.5 text-danger">
         {error}
       </p>
     );
@@ -123,9 +123,9 @@ export default function ModelPicker({ value, onChange, onReady }: ModelPickerPro
   return (
     <div>
       {!anyConfigured ? (
-        <p className="mb-2 rounded-lg border border-amber-900/60 bg-amber-950/20 px-3 py-2 text-xs text-amber-300">
+        <p className="texto-legenda mb-2 rounded-8 border border-accent/30 bg-accent-soft px-3 py-2 text-accent-text">
           Nenhum provedor configurado. Configure uma credencial em{" "}
-          <span className="font-semibold">Perfil → LLM Configs</span> para poder
+          <span className="texto-legenda-medio">Perfil → LLM Configs</span> para poder
           gerar.
         </p>
       ) : null}
@@ -141,16 +141,16 @@ export default function ModelPicker({ value, onChange, onReady }: ModelPickerPro
               disabled={!configured}
               onClick={() => onChange({ provider: p.id, model: modelFor(p.id) })}
               title={!configured ? "Provedor sem credencial configurada" : undefined}
-              className={`flex flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-left transition ${
+              className={`flex flex-col items-start gap-1 rounded-8 border px-3 py-2.5 text-left transition ${
                 !configured
-                  ? "cursor-not-allowed border-stroke/60 bg-black/20 text-zinc-600"
+                  ? "cursor-not-allowed border-stroke bg-surface-sunken/60 text-muted opacity-70"
                   : active
                     ? "border-brand/50 bg-brand/10 text-brand"
-                    : "border-stroke bg-surface-input text-zinc-300 hover:text-zinc-100"
+                    : "border-stroke bg-surface-input text-secondary hover:text-foreground"
               }`}
             >
               <span className="flex w-full items-center justify-between gap-2">
-                <span className="text-sm font-medium">{p.label}</span>
+                <span className="texto-corpo-medio">{p.label}</span>
                 {active ? (
                   <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden />
                 ) : !configured ? (
@@ -158,8 +158,8 @@ export default function ModelPicker({ value, onChange, onReady }: ModelPickerPro
                 ) : null}
               </span>
               <span
-                className={`text-[10px] font-medium uppercase tracking-wide ${
-                  configured ? "text-brand/80" : "text-zinc-600"
+                className={`texto-micro uppercase ${
+                  configured ? "text-brand/80" : "text-muted"
                 }`}
               >
                 {configured ? "configurado" : "não configurado"}

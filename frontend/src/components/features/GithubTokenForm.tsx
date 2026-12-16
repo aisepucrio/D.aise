@@ -8,8 +8,8 @@ import {
   EyeOff,
   HardDrive,
   Loader2,
-  Save,
 } from "lucide-react";
+import { Botao } from "@/components/ui";
 import { getLlmConfig, saveLlmConfig } from "@/services/api";
 
 type StorageMode = "cloud" | "local";
@@ -73,28 +73,28 @@ export default function GithubTokenForm() {
   }
 
   return (
-    <div className="rounded-xl border border-stroke bg-surface-card p-6 md:p-8">
-      <h2 className="text-lg font-semibold text-zinc-100">Token do GitHub</h2>
-      <p className="mt-1 text-sm text-zinc-400">
+    <div className="rounded-12 border border-stroke bg-surface-card p-6 md:p-8">
+      <h2 className="texto-titulo-card text-foreground">Token do GitHub</h2>
+      <p className="texto-corpo-sm mt-1 text-secondary">
         Necessário para importar repositórios privados e para dar commit/push do README.
       </p>
 
       {isLoading ? (
-        <div className="mt-6 flex items-center gap-2 text-sm text-zinc-500">
+        <div className="texto-corpo mt-6 flex items-center gap-2 text-muted">
           <Loader2 className="size-4 animate-spin" strokeWidth={2} />
           Carregando…
         </div>
       ) : (
         <form onSubmit={handleSave} className="mt-6">
-          {error ? <p className="mb-3 text-sm text-rose-400">{error}</p> : null}
+          {error ? <p className="texto-corpo mb-3 text-danger">{error}</p> : null}
 
-          <div className="flex rounded-lg border border-stroke bg-surface-input shadow-sm transition-colors focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-500">
+          <div className="flex rounded-8 border border-stroke bg-surface-input shadow-sm transition-colors focus-within:border-brand focus-within:ring-1 focus-within:ring-brand">
             <input
               type={showToken ? "text" : "password"}
               value={token}
               onChange={(e) => setToken(e.target.value)}
               placeholder={hasSavedToken ? `${maskedToken} — digite para trocar` : "ghp_…"}
-              className="min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-sm font-medium text-foreground placeholder:text-muted focus:outline-none focus:ring-0"
+              className="texto-corpo-medio min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-foreground placeholder:text-muted focus:outline-none focus:ring-0"
               autoComplete="off"
             />
             <div className="flex shrink-0 items-center gap-1 border-l border-stroke pr-2 pl-1">
@@ -104,7 +104,7 @@ export default function GithubTokenForm() {
               <button
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
-                className="rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-800/80 hover:text-zinc-200"
+                className="rounded-6 p-1.5 text-secondary transition hover:bg-surface-elevated hover:text-foreground"
                 aria-label={showToken ? "Ocultar" : "Mostrar"}
               >
                 {showToken ? <EyeOff className="size-4" strokeWidth={1.75} /> : <Eye className="size-4" strokeWidth={1.75} />}
@@ -116,10 +116,10 @@ export default function GithubTokenForm() {
             <button
               type="button"
               onClick={() => handleStorageModeChange("cloud")}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`texto-legenda-medio inline-flex items-center gap-1.5 rounded-6 border px-2.5 py-1.5 transition ${
                 storageMode === "cloud"
                   ? "border-brand/50 bg-brand/10 text-brand"
-                  : "border-stroke bg-surface-input text-zinc-400 hover:text-zinc-200"
+                  : "border-stroke bg-surface-input text-secondary hover:text-foreground"
               }`}
             >
               <Cloud className="size-3.5" strokeWidth={1.75} aria-hidden />
@@ -128,10 +128,10 @@ export default function GithubTokenForm() {
             <button
               type="button"
               onClick={() => handleStorageModeChange("local")}
-              className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition ${
+              className={`texto-legenda-medio inline-flex items-center gap-1.5 rounded-6 border px-2.5 py-1.5 transition ${
                 storageMode === "local"
                   ? "border-brand/50 bg-brand/10 text-brand"
-                  : "border-stroke bg-surface-input text-zinc-400 hover:text-zinc-200"
+                  : "border-stroke bg-surface-input text-secondary hover:text-foreground"
               }`}
             >
               <HardDrive className="size-3.5" strokeWidth={1.75} aria-hidden />
@@ -139,7 +139,7 @@ export default function GithubTokenForm() {
             </button>
           </div>
 
-          <p className="mt-2 text-xs text-zinc-500">
+          <p className="texto-legenda mt-2 text-muted">
             {storageMode === "cloud" ? "Cifrado e guardado no banco. " : "Guardado só no host, fora do banco. "}
             Precisa de um token?{" "}
             <a
@@ -153,16 +153,15 @@ export default function GithubTokenForm() {
           </p>
 
           <div className="mt-5 flex items-center gap-3">
-            <button
+            <Botao
               type="submit"
-              disabled={isSaving}
-              className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-black transition hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {isSaving ? <Loader2 className="size-4 animate-spin" strokeWidth={2} /> : <Save className="size-4" strokeWidth={1.75} />}
-              {isSaving ? "Salvando…" : "Salvar"}
-            </button>
+              tipo="primario"
+              icone="save"
+              label={isSaving ? "Salvando…" : "Salvar"}
+              carregando={isSaving}
+            />
             {saveSuccess ? (
-              <span className="flex items-center gap-1.5 text-sm text-brand">
+              <span className="texto-corpo flex items-center gap-1.5 text-brand">
                 <CheckCircle2 className="size-4" strokeWidth={2} />
                 Salvo!
               </span>

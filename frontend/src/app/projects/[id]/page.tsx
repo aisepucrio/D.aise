@@ -1,26 +1,27 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useParams } from "next/navigation";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
+  ArrowLeft,
   Box,
   Check,
   ChevronDown,
   ChevronRight,
   Copy,
   File,
-  FilePlus,
   FileText,
   Folder,
   FolderOpen,
   GitBranch,
   Link2,
   Loader2,
-  RefreshCw,
+  Pin,
   Sparkles,
   Trash2,
-  Zap,
 } from "lucide-react";
+import { Botao } from "@/components/ui";
 import UpdateReadmeModal, {
   type UpdateReadmeFormData,
 } from "@/components/features/UpdateReadmeModal";
@@ -42,6 +43,7 @@ import {
 } from "@/services/api";
 import { parseAsciiTree } from "@/utils/tree-parser";
 import { useConfirm } from "@/context/ConfirmContext";
+import { useProjects } from "@/context/ProjectsContext";
 
 /* ——— Árvore de ficheiros ——— */
 
@@ -59,7 +61,7 @@ function FolderRow({
       <button
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="flex w-full items-center gap-1.5 rounded py-0.5 text-left font-mono text-xs text-zinc-300 transition hover:bg-white/5"
+        className="texto-mono flex w-full items-center gap-1.5 rounded-6 py-0.5 text-left text-secondary transition hover:bg-surface-elevated"
       >
         {isOpen ? (
           <ChevronDown
@@ -108,15 +110,15 @@ function FileTreeRows({
             <FolderRow node={node} depth={depth} />
           ) : (
             <div
-              className={`flex items-center gap-1.5 rounded py-0.5 pl-1 font-mono text-xs transition ${
+              className={`texto-mono flex items-center gap-1.5 rounded-6 py-0.5 pl-1 transition ${
                 node.active
-                  ? "bg-white/5 text-zinc-100 ring-1 ring-white/5"
-                  : "text-zinc-400 hover:bg-white/5"
+                  ? "bg-surface-elevated text-foreground ring-1 ring-stroke"
+                  : "text-secondary hover:bg-surface-elevated/60"
               }`}
             >
               {depth > 0 ? (
                 <ChevronRight
-                  className="size-3 shrink-0 text-zinc-600"
+                  className="size-3 shrink-0 text-muted"
                   strokeWidth={2}
                   aria-hidden
                 />
@@ -125,13 +127,13 @@ function FileTreeRows({
               )}
 
               <File
-                className="size-3.5 shrink-0 text-zinc-500"
+                className="size-3.5 shrink-0 text-muted"
                 strokeWidth={1.75}
                 aria-hidden
               />
 
               <span
-                className={node.active ? "text-zinc-100" : "text-zinc-400"}
+                className={node.active ? "text-foreground" : "text-secondary"}
               >
                 {node.name}
               </span>
@@ -157,16 +159,16 @@ function FileStructurePanel({
   const refreshMsg: Record<TreeRefreshState, { text: string; color: string } | null> = {
     idle: null,
     loading: null,
-    unchanged: { text: "No changes detected.", color: "text-zinc-500" },
+    unchanged: { text: "No changes detected.", color: "text-muted" },
     updated: { text: "Tree updated successfully.", color: "text-brand" },
-    error: { text: "Failed to refresh tree.", color: "text-rose-400" },
+    error: { text: "Failed to refresh tree.", color: "text-danger" },
   };
   const msg = refreshMsg[refreshState];
 
   return (
-    <div className="flex max-h-[min(700px,calc(100vh-8rem))] min-h-0 flex-col overflow-hidden rounded-xl border border-stroke bg-surface-card">
+    <div className="flex max-h-[min(700px,calc(100vh-8rem))] min-h-0 flex-col overflow-hidden rounded-12 border border-stroke bg-surface-card">
       <div className="flex shrink-0 items-center justify-between border-b border-stroke px-4 py-3">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-brand">
+        <span className="texto-rotulo text-brand">
           File structure
         </span>
         {/* {isGithub ? ( */}
@@ -176,7 +178,7 @@ function FileStructurePanel({
             disabled={refreshState === "loading"}
             // title="Refresh tree from GitHub"
             title="Refresh tree"
-            className="flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] font-medium uppercase tracking-wide text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200 disabled:opacity-50"
+            className="texto-micro flex items-center gap-1.5 rounded-6 px-2 py-1 uppercase text-muted transition hover:bg-surface-elevated hover:text-foreground disabled:opacity-50"
           >
             {refreshState === "loading" ? (
               <Loader2 className="size-3.5 animate-spin" strokeWidth={2} />
@@ -191,14 +193,14 @@ function FileStructurePanel({
         {root ? (
           <FileTreeRows nodes={[root]} />
         ) : (
-          <p className="text-sm text-zinc-500">
+          <p className="texto-corpo text-muted">
             Select a project from the sidebar to load its file tree.
           </p>
         )}
       </div>
       {msg ? (
         <div className="shrink-0 border-t border-stroke px-4 py-2">
-          <p className={`text-xs ${msg.color}`}>{msg.text}</p>
+          <p className={`texto-legenda ${msg.color}`}>{msg.text}</p>
         </div>
       ) : null}
     </div>
@@ -210,15 +212,19 @@ function FileStructurePanel({
 type Dependency = { name: string };
 
 const inputClass =
-  "w-full rounded-lg border border-stroke bg-surface-input px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500";
+  "texto-corpo w-full rounded-8 border border-stroke bg-surface-input px-3 py-2.5 text-foreground placeholder:text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
 const labelClass =
-  "mb-1.5 block text-[10px] font-medium uppercase tracking-wide text-zinc-500";
+  "texto-rotulo mb-1.5 block text-muted";
 
 function ProjectsDashboardContent({ projectId }: { projectId: string }) {
   // projectId = folder_name, vindo do segmento dinâmico /projects/[id]
 
   const isLocalMode = process.env.NEXT_PUBLIC_APP_MODE === "local";
   const confirm = useConfirm();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { projects: allProjects, togglePin, refreshProjects } = useProjects();
+  const autoOpenedGenerateRef = useRef(false);
 
   // Full project from backend
   const [project, setProject] = useState<ApiProject | null>(null);
@@ -289,6 +295,13 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
           return;
         }
         populateForm(found);
+        if (
+          searchParams.get("action") === "generate" &&
+          !autoOpenedGenerateRef.current
+        ) {
+          autoOpenedGenerateRef.current = true;
+          setIsGenerateReadmeModalOpen(true);
+        }
       })
       .catch((e) => {
         setError(e instanceof Error ? e.message : "Erro ao carregar projeto.");
@@ -507,6 +520,8 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
         tree: project.tree,
       });
       setProject(res.project);
+      await refreshProjects();
+      router.push("/projects");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Erro ao salvar projeto.");
     } finally {
@@ -528,17 +543,59 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
     setDependencies((prev) => prev.filter((d) => d.name !== name));
   }, []);
 
+  const isPinned = Boolean(
+    allProjects.find((p) => p.folder_name === projectId)?.is_pinned ??
+      project?.is_pinned,
+  );
+
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-background-app p-6 md:px-8 md:py-4">
+    <div className="min-h-screen bg-background-app p-6 md:px-8 md:py-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Link
+            href="/projects"
+            className="texto-legenda-medio inline-flex items-center gap-1.5 rounded-8 border border-stroke bg-surface-card px-3 py-1.5 text-secondary transition-colors hover:bg-surface-hover hover:text-foreground"
+          >
+            <ArrowLeft className="size-3.5" strokeWidth={1.75} aria-hidden />
+            <span>Projetos</span>
+          </Link>
+          {project ? (
+            <h1 className="texto-titulo-secao text-foreground">
+              {project.name || project.folder_name}
+            </h1>
+          ) : null}
+        </div>
+
+        {project ? (
+          <button
+            type="button"
+            onClick={() => togglePin(project.folder_name)}
+            className={`texto-legenda-medio inline-flex items-center gap-1.5 rounded-8 border px-3 py-1.5 transition-colors ${
+              isPinned
+                ? "border-accent/50 bg-accent-soft text-accent-text hover:bg-accent/20"
+                : "border-stroke bg-surface-card text-secondary hover:bg-surface-hover hover:text-foreground"
+            }`}
+          >
+            <Pin
+              className="size-3.5"
+              strokeWidth={1.75}
+              fill={isPinned ? "currentColor" : "none"}
+              aria-hidden
+            />
+            <span>{isPinned ? "Fixado" : "Fixar"}</span>
+          </button>
+        ) : null}
+      </div>
+
       {error ? (
-        <div className="mb-4 rounded-lg border border-rose-900/60 bg-rose-950/30 px-4 py-3 text-sm text-rose-400">
+        <div className="texto-corpo mb-4 rounded-8 border border-danger/30 bg-danger/10 px-4 py-3 text-danger">
           {error}
         </div>
       ) : null}
 
       {isLoading ? (
-        <div className="flex items-center gap-2 text-sm text-zinc-500">
-          <Loader2 className="size-4 animate-spin" strokeWidth={2} />
+        <div className="texto-corpo flex items-center gap-2 text-muted">
+          <Loader2 className="size-4 animate-spin text-accent" strokeWidth={2} />
           Carregando projeto…
         </div>
       ) : (
@@ -559,52 +616,37 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
             {/* begin */}
              {/* Action cards */}
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div className="flex flex-col rounded-xl border border-stroke bg-surface-card p-4">
-                <div className="mb-3 flex h-6 w-6 items-center justify-center rounded-lg bg-black/40 text-blue-400 ring-1 ring-white/5">
+              <div className="flex flex-col rounded-12 border border-stroke bg-surface-card p-4">
+                <div className="mb-3 flex h-6 w-6 items-center justify-center rounded-8 bg-surface-sunken text-brand ring-1 ring-stroke">
                   <FileText className="size-5" strokeWidth={1.75} aria-hidden />
                 </div>
-                <h3 className="text-sm font-semibold text-zinc-100">
+                <h3 className="texto-titulo-card text-foreground">
                   Generate documentation
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                <p className="texto-corpo-sm mt-1.5 text-secondary">
                   Automated README generation.
                 </p>
                 <div className="mt-3 flex flex-col gap-2">
-                  <button
-                    type="button"
+                  <Botao
+                    tipo="secundario"
+                    icone="filePlus"
+                    label={isGenerating ? "Generating…" : "Create README"}
+                    carregando={isGenerating}
+                    disabled={!project}
+                    larguraTotal
                     onClick={handleCreateReadme}
-                    disabled={isGenerating || !project}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-stroke bg-black/30 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-70"
-                  >
-                    {isGenerating ? (
-                      <Loader2
-                        className="size-4 animate-spin shrink-0"
-                        strokeWidth={2}
-                      />
-                    ) : (
-                      <FilePlus
-                        className="size-4 shrink-0 text-zinc-400"
-                        strokeWidth={1.75}
-                        aria-hidden
-                      />
-                    )}
-                    {isGenerating ? "Generating…" : "Create README"}
-                  </button>
-                  <button
-                    type="button"
+                  />
+                  <Botao
+                    tipo="secundario"
+                    icone="refresh"
+                    label="Update README"
+                    carregando={isUpdating}
+                    disabled={!project || !hasReadme}
+                    larguraTotal
                     onClick={() => setIsUpdateReadmeModalOpen(true)}
-                    disabled={isUpdating || !project || !hasReadme}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-stroke bg-black/30 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-white/5 disabled:cursor-not-allowed disabled:opacity-70"
-                  >
-                    <RefreshCw
-                      className="size-4 shrink-0 text-zinc-400"
-                      strokeWidth={1.75}
-                      aria-hidden
-                    />
-                    Update README
-                  </button>
+                  />
                   {project ? (
-                    <p className={`text-xs ${hasReadme ? "text-brand" : "text-zinc-500"}`}>
+                    <p className={`texto-legenda ${hasReadme ? "text-brand" : "text-muted"}`}>
                       {hasReadme
                         ? "This project already has a README."
                         : "No README found in this project."}
@@ -613,38 +655,34 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                 </div>
               </div>
 
-              <div className="flex flex-col rounded-xl border border-stroke bg-surface-card p-4">
-                <div className="mb-3 flex h-6 w-6 items-center justify-center rounded-lg bg-black/40 text-brand ring-1 ring-white/5">
+              <div className="flex flex-col rounded-12 border border-stroke bg-surface-card p-4">
+                <div className="mb-3 flex h-6 w-6 items-center justify-center rounded-8 bg-surface-sunken text-brand ring-1 ring-stroke">
                   <Sparkles className="size-5" strokeWidth={1.75} aria-hidden />
                 </div>
-                <h3 className="text-sm font-semibold text-zinc-100">
+                <h3 className="texto-titulo-card text-foreground">
                   Analyze with LLM
                 </h3>
-                <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+                <p className="texto-corpo-sm mt-1.5 text-secondary">
                   Your synthetic engine that will parse your entire project
                   structure to suggest project metadata and core dependencies.
                 </p>
                 <div className="mt-auto pt-4">
-                  <button
-                    type="button"
+                  <Botao
+                    tipo="primario"
+                    icone="zap"
+                    label={isAnalyzing ? "Analyzing…" : "Start analysis"}
+                    carregando={isAnalyzing}
+                    disabled={!project}
+                    larguraTotal
                     onClick={runAnalysis}
-                    disabled={isAnalyzing || !project}
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-500 py-2.5 text-sm font-semibold text-black transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-70"
-                  >
-                    {isAnalyzing ? (
-                      <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-                    ) : (
-                      <Zap className="size-4" strokeWidth={1.75} aria-hidden />
-                    )}
-                    {isAnalyzing ? "Analyzing…" : "Start analysis"}
-                  </button>
+                  />
                 </div>
               </div>
             </div>
             {/* end */}
             {/* Metadados + dependências */}
-            <div className="flex flex-col rounded-xl border border-stroke bg-surface-card p-6">
-              <h2 className="mb-6 text-sm font-semibold text-zinc-100">
+            <div className="flex flex-col rounded-12 border border-stroke bg-surface-card p-6">
+              <h2 className="texto-titulo-card mb-6 text-foreground">
                 Project Metadata
               </h2>
 
@@ -667,7 +705,7 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                   </label>
                   <div className="relative">
                     <Link2
-                      className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-zinc-500"
+                      className="pointer-events-none absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted"
                       strokeWidth={1.75}
                       aria-hidden
                     />
@@ -676,7 +714,7 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                       type="text"
                       value={mainFile}
                       onChange={(e) => setMainFile(e.target.value)}
-                      className={`${inputClass} pl-9 font-mono text-xs`}
+                      className={`${inputClass} texto-mono pl-9`}
                       placeholder="/src/…"
                     />
                   </div>
@@ -705,14 +743,14 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                         value={rootPath}
                         readOnly
                         disabled
-                        className={`${inputClass} cursor-not-allowed pr-16 font-mono text-xs text-zinc-500 opacity-90`}
+                        className={`${inputClass} texto-mono cursor-not-allowed pr-16 text-muted opacity-90`}
                       />
                       <div className="absolute inset-y-0 right-0 flex items-center gap-0.5 pr-1.5">
                         <button
                           type="button"
                           onClick={handleCopyPath}
                           title="Copy path"
-                          className="flex size-7 items-center justify-center rounded text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200"
+                          className="flex size-7 items-center justify-center rounded text-muted transition hover:bg-surface-elevated hover:text-foreground"
                         >
                           {pathCopied ? (
                             <Check className="size-3.5 text-brand" strokeWidth={2} />
@@ -724,7 +762,7 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                           type="button"
                           onClick={handleOpenFolder}
                           title="Open in explorer"
-                          className="flex size-7 items-center justify-center rounded text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200"
+                          className="flex size-7 items-center justify-center rounded text-muted transition hover:bg-surface-elevated hover:text-foreground"
                         >
                           <FolderOpen className="size-3.5" strokeWidth={1.75} />
                         </button>
@@ -761,23 +799,23 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                 <div className="md:col-span-2">
                   <span className={labelClass}>Has README</span>
                   <div className="flex gap-3 pt-0.5">
-                    <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-300">
+                    <label className="texto-corpo flex cursor-pointer items-center gap-2 text-secondary">
                       <input
                         type="radio"
                         name="has-readme"
                         checked={hasReadme === true}
                         onChange={() => setHasReadme(true)}
-                        className="border-zinc-600 bg-black/50 text-brand focus:ring-brand"
+                        className="border-stroke bg-surface-sunken text-brand accent-brand focus:ring-brand"
                       />
                       Yes
                     </label>
-                    <label className="flex cursor-pointer items-center gap-2 text-sm text-zinc-300">
+                    <label className="texto-corpo flex cursor-pointer items-center gap-2 text-secondary">
                       <input
                         type="radio"
                         name="has-readme"
                         checked={hasReadme === false}
                         onChange={() => setHasReadme(false)}
-                        className="border-zinc-600 bg-black/50 text-brand focus:ring-brand"
+                        className="border-stroke bg-surface-sunken text-brand accent-brand focus:ring-brand"
                       />
                       No
                     </label>
@@ -786,7 +824,7 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
               </div>
 
               <div className="mt-8 border-t border-stroke pt-6">
-                <h3 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                <h3 className="texto-rotulo mb-3 text-muted">
                   Core dependencies
                 </h3>
                 <div className="mb-3 flex flex-wrap items-end gap-2">
@@ -804,20 +842,19 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                       autoComplete="off"
                     />
                   </div>
-                  <button
-                    type="button"
+                  <Botao
+                    tipo="secundario"
+                    label="Add"
                     onClick={addDependency}
-                    className="shrink-0 rounded-lg border border-stroke bg-black/30 px-4 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-white/5"
-                  >
-                    Add
-                  </button>
+                    className="shrink-0"
+                  />
                 </div>
                 {dependencies.length > 0 ? (
                   <ul className="space-y-2">
                     {dependencies.map((dep) => (
                       <li
                         key={dep.name}
-                        className="flex items-center justify-between gap-2 rounded-lg border border-zinc-800/80 bg-black/30 px-3 py-2.5"
+                        className="flex items-center justify-between gap-2 rounded-8 border border-stroke bg-surface-sunken px-3 py-2.5"
                       >
                         <div className="flex min-w-0 flex-1 items-center gap-2.5">
                           <Box
@@ -825,14 +862,14 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                             strokeWidth={1.75}
                             aria-hidden
                           />
-                          <span className="truncate font-mono text-sm text-zinc-200">
+                          <span className="texto-mono truncate text-foreground">
                             {dep.name}
                           </span>
                         </div>
                         <button
                           type="button"
                           onClick={() => removeDependency(dep.name)}
-                          className="shrink-0 rounded-md p-1.5 text-zinc-500 transition hover:bg-white/10 hover:text-rose-400"
+                          className="shrink-0 rounded-6 p-1.5 text-muted transition hover:bg-danger/10 hover:text-danger"
                           aria-label={`Remove ${dep.name}`}
                         >
                           <Trash2
@@ -845,22 +882,19 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
                     ))}
                   </ul>
                 ) : (
-                  <p className="text-sm text-zinc-500">No dependencies yet.</p>
+                  <p className="texto-corpo text-muted">No dependencies yet.</p>
                 )}
               </div>
 
               <div className="mt-6 flex justify-end border-t border-stroke pt-6">
-                <button
-                  type="button"
+                <Botao
+                  tipo="primario"
+                  icone="save"
+                  label={isSaving ? "Saving…" : "Save project"}
+                  carregando={isSaving}
+                  disabled={!project}
                   onClick={handleSaveProject}
-                  disabled={isSaving || !project}
-                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-green-500 px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-70"
-                >
-                  {isSaving ? (
-                    <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-                  ) : null}
-                  {isSaving ? "Saving…" : "Save project"}
-                </button>
+                />
               </div>
             </div>
 
@@ -876,7 +910,10 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
               readmeText={readmeText}
               oldReadmeText={oldReadmeText}
               project={project}
-              onReadmeCreated={handleRefreshTree}
+              onReadmeCreated={() => {
+                handleRefreshTree();
+                refreshProjects();
+              }}
             />
           </div>
         ) : null}
@@ -906,5 +943,15 @@ function ProjectsDashboardContent({ projectId }: { projectId: string }) {
 export default function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
   // key={id} força remount ao trocar de projeto — evita vazamento de estado de UI
-  return <ProjectsDashboardContent key={id} projectId={id} />;
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-background-app">
+          <Loader2 className="size-6 animate-spin text-accent" strokeWidth={2} />
+        </div>
+      }
+    >
+      <ProjectsDashboardContent key={id} projectId={decodeURIComponent(id)} />
+    </Suspense>
+  );
 }

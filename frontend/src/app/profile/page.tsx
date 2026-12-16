@@ -9,9 +9,10 @@ import {
   History,
   Loader2,
   Lock,
-  Save,
+  SlidersHorizontal,
   User as UserIcon,
 } from "lucide-react";
+import { Botao } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import {
   changePassword,
@@ -23,7 +24,6 @@ import type { ApiGeneration } from "@/types/api";
 import DataPrivacySection from "@/components/features/DataPrivacySection";
 import GithubTokenForm from "@/components/features/GithubTokenForm";
 import LLMConfigForm from "@/components/features/LLMConfigForm";
-import { SlidersHorizontal } from "lucide-react";
 
 function GithubIcon({ className }: { className?: string }) {
   return (
@@ -34,18 +34,18 @@ function GithubIcon({ className }: { className?: string }) {
 }
 
 const inputClass =
-  "w-full rounded-lg border border-stroke bg-surface-input px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
-const labelClass = "mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted";
+  "texto-corpo w-full rounded-8 border border-stroke bg-surface-input px-4 py-2.5 text-foreground placeholder:text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
+const labelClass = "texto-rotulo mb-1.5 block text-muted";
 
 function Card({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl border border-stroke bg-surface-card p-6 md:p-8">{children}</div>;
+  return <div className="rounded-12 border border-stroke bg-surface-card p-6 md:p-8">{children}</div>;
 }
 
 function SectionTitle({ icon, children }: { icon: React.ReactNode; children: string }) {
   return (
     <div className="mb-4 flex items-center gap-2">
       <span className="text-brand">{icon}</span>
-      <h2 className="text-lg font-semibold text-zinc-100">{children}</h2>
+      <h2 className="texto-titulo-card text-foreground">{children}</h2>
     </div>
   );
 }
@@ -89,13 +89,9 @@ function ProfileForm() {
           <input id="p-email" type="email" className={inputClass} value={email} onChange={(e) => setEmail(e.target.value)} />
         </div>
         <div className="sm:col-span-2 flex items-center gap-3">
-          <button type="submit" disabled={busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-brand/90 disabled:opacity-70">
-            {busy ? <Loader2 className="size-4 animate-spin" strokeWidth={2} /> : <Save className="size-4" strokeWidth={1.75} />}
-            Salvar
-          </button>
-          {ok ? <span className="text-sm text-brand">Salvo!</span> : null}
-          {error ? <span className="text-sm text-rose-400">{error}</span> : null}
+          <Botao type="submit" tipo="primario" icone="save" label="Salvar" carregando={busy} />
+          {ok ? <span className="texto-corpo text-brand">Salvo!</span> : null}
+          {error ? <span className="texto-corpo text-danger">{error}</span> : null}
         </div>
       </form>
     </Card>
@@ -141,13 +137,9 @@ function PasswordForm() {
           <input id="p-new" type="password" className={inputClass} value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" />
         </div>
         <div className="sm:col-span-2 flex items-center gap-3">
-          <button type="submit" disabled={busy}
-            className="inline-flex items-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-brand/90 disabled:opacity-70">
-            {busy ? <Loader2 className="size-4 animate-spin" strokeWidth={2} /> : <Save className="size-4" strokeWidth={1.75} />}
-            Trocar senha
-          </button>
-          {ok ? <span className="text-sm text-brand">Senha alterada!</span> : null}
-          {error ? <span className="text-sm text-rose-400">{error}</span> : null}
+          <Botao type="submit" tipo="primario" icone="save" label="Trocar senha" carregando={busy} />
+          {ok ? <span className="texto-corpo text-brand">Senha alterada!</span> : null}
+          {error ? <span className="texto-corpo text-danger">{error}</span> : null}
         </div>
       </form>
     </Card>
@@ -157,11 +149,11 @@ function PasswordForm() {
 // ─── Detalhe técnico de uma geração ──────────────────────────────────────────
 function Meta({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-stroke/60 bg-black/30 px-3 py-2">
-      <div className="text-[10px] font-medium uppercase tracking-wide text-zinc-500">
+    <div className="rounded-6 border border-stroke bg-surface-sunken px-3 py-2">
+      <div className="texto-micro uppercase text-muted">
         {label}
       </div>
-      <div className="mt-0.5 font-mono text-xs text-zinc-200 break-words">
+      <div className="texto-mono mt-0.5 text-foreground break-words">
         {value === null || value === undefined || value === "" ? "—" : value}
       </div>
     </div>
@@ -184,15 +176,15 @@ function CodeBlock({
     setTimeout(() => setCopied(false), 2000);
   }
   return (
-    <div className="rounded-lg border border-stroke bg-black/40">
+    <div className="rounded-8 border border-stroke bg-surface-sunken">
       <div className="flex items-center justify-between border-b border-stroke px-3 py-2">
-        <span className="text-[10px] font-semibold uppercase tracking-widest text-zinc-400">
+        <span className="texto-micro uppercase text-secondary">
           {label}
         </span>
         <button
           type="button"
           onClick={copy}
-          className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] text-zinc-400 transition hover:bg-white/5 hover:text-zinc-200"
+          className="texto-micro inline-flex items-center gap-1.5 rounded-6 px-2 py-1 text-secondary transition hover:bg-surface-elevated hover:text-foreground"
         >
           {copied ? (
             <Check className="size-3.5 text-brand" strokeWidth={2} />
@@ -203,7 +195,7 @@ function CodeBlock({
         </button>
       </div>
       <pre
-        className={`${maxHeight} overflow-auto px-3 py-2.5 font-mono text-[11px] leading-relaxed text-zinc-300 whitespace-pre-wrap break-words`}
+        className={`${maxHeight} texto-mono overflow-auto px-3 py-2.5 text-secondary whitespace-pre-wrap break-words`}
       >
 {text || "(vazio)"}
       </pre>
@@ -220,7 +212,7 @@ function GenerationDetail({ gen }: { gen: ApiGeneration }) {
     <div className="space-y-4">
       {/* Parâmetros da execução */}
       <div>
-        <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-brand">
+        <div className="texto-rotulo mb-2 text-brand">
           Parâmetros da execução
         </div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -246,7 +238,7 @@ function GenerationDetail({ gen }: { gen: ApiGeneration }) {
             value={
               <span
                 className={
-                  gen.status === "success" ? "text-brand" : "text-rose-300"
+                  gen.status === "success" ? "text-brand" : "text-danger"
                 }
               >
                 {gen.status}
@@ -261,15 +253,15 @@ function GenerationDetail({ gen }: { gen: ApiGeneration }) {
 
       {/* Erro, se houver */}
       {gen.error_message ? (
-        <div className="rounded-lg border border-rose-900/60 bg-rose-950/30 px-3 py-2 text-xs text-rose-300">
-          <span className="font-semibold">Erro:</span> {gen.error_message}
+        <div className="texto-legenda rounded-8 border border-danger/30 bg-danger/10 px-3 py-2 text-danger">
+          <span className="texto-legenda-medio">Erro:</span> {gen.error_message}
         </div>
       ) : null}
 
       {/* Inputs enviados ao gerador */}
       {inputEntries.length > 0 ? (
         <div>
-          <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-brand">
+          <div className="texto-rotulo mb-2 text-brand">
             Inputs do gerador
           </div>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
@@ -324,20 +316,20 @@ function GenerationDetail({ gen }: { gen: ApiGeneration }) {
       {/* Decisões humanas (aprovação / reprovação) */}
       {gen.decisions.length > 0 ? (
         <div>
-          <div className="mb-2 text-[10px] font-semibold uppercase tracking-widest text-brand">
+          <div className="texto-rotulo mb-2 text-brand">
             Decisões
           </div>
           <div className="space-y-2">
             {gen.decisions.map((d) => (
               <div
                 key={d.id}
-                className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border border-stroke/60 bg-black/30 px-3 py-2 font-mono text-[11px] text-zinc-300"
+                className="texto-mono flex flex-wrap items-center gap-x-3 gap-y-1 rounded-6 border border-stroke bg-surface-sunken px-3 py-2 text-secondary"
               >
                 <span
-                  className={`rounded px-1.5 py-0.5 font-semibold ${
+                  className={`texto-micro rounded-6 px-1.5 py-0.5 ${
                     d.decision === "approved"
                       ? "bg-brand/15 text-brand"
-                      : "bg-rose-500/15 text-rose-300"
+                      : "bg-danger/15 text-danger"
                   }`}
                 >
                   {d.decision === "approved" ? "aprovado" : "reprovado"}
@@ -354,8 +346,8 @@ function GenerationDetail({ gen }: { gen: ApiGeneration }) {
                     link
                   </a>
                 ) : null}
-                {d.note ? <span className="text-zinc-400">“{d.note}”</span> : null}
-                <span className="text-zinc-500">
+                {d.note ? <span className="text-secondary">“{d.note}”</span> : null}
+                <span className="text-muted">
                   {new Date(d.created_at).toLocaleString("pt-BR")}
                 </span>
               </div>
@@ -396,14 +388,14 @@ function HistoryRow({ gen }: { gen: ApiGeneration }) {
 
   return (
     <div className="border-b border-stroke last:border-0">
-      <button type="button" onClick={toggle} className="flex w-full items-center gap-3 py-3 text-left hover:bg-white/[0.02]">
-        {open ? <ChevronDown className="size-4 shrink-0 text-brand" /> : <ChevronRight className="size-4 shrink-0 text-zinc-500" />}
+      <button type="button" onClick={toggle} className="flex w-full items-center gap-3 py-3 text-left hover:bg-surface-elevated/40">
+        {open ? <ChevronDown className="size-4 shrink-0 text-brand" /> : <ChevronRight className="size-4 shrink-0 text-muted" />}
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-x-2 text-sm text-zinc-100">
-            <span className="font-medium">{opLabel}</span>
-            {gen.project ? <span className="font-mono text-xs text-zinc-400">· {gen.project}</span> : null}
+          <div className="texto-corpo-medio flex flex-wrap items-center gap-x-2 text-foreground">
+            <span>{opLabel}</span>
+            {gen.project ? <span className="texto-mono text-secondary">· {gen.project}</span> : null}
           </div>
-          <div className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-zinc-500">
+          <div className="texto-mono mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-muted">
             <span>{when}</span>
             <span>{gen.provider}{gen.model ? `/${gen.model}` : ""}</span>
             {gen.duration_ms != null ? <span>{gen.duration_ms} ms</span> : null}
@@ -415,10 +407,10 @@ function HistoryRow({ gen }: { gen: ApiGeneration }) {
         <div className="flex shrink-0 gap-1">
           {gen.decisions.map((d) => (
             <span key={d.id}
-              className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${
+              className={`texto-micro rounded-6 px-1.5 py-0.5 ${
                 d.decision === "approved"
                   ? "bg-brand/15 text-brand"
-                  : "bg-rose-500/15 text-rose-300"
+                  : "bg-danger/15 text-danger"
               }`}>
               {d.decision === "approved" ? `aprovado${d.apply_target ? `·${d.apply_target}` : ""}` : "reprovado"}
             </span>
@@ -428,11 +420,11 @@ function HistoryRow({ gen }: { gen: ApiGeneration }) {
       {open ? (
         <div className="pb-4 pl-7">
           {loading ? (
-            <div className="flex items-center gap-2 text-xs text-zinc-500"><Loader2 className="size-3.5 animate-spin" /> carregando…</div>
+            <div className="texto-legenda flex items-center gap-2 text-muted"><Loader2 className="size-3.5 animate-spin" /> carregando…</div>
           ) : detail ? (
             <GenerationDetail gen={detail} />
           ) : (
-            <p className="text-xs text-zinc-500">Não foi possível carregar o detalhe.</p>
+            <p className="texto-legenda text-muted">Não foi possível carregar o detalhe.</p>
           )}
         </div>
       ) : null}
@@ -453,11 +445,11 @@ function HistorySection() {
   return (
     <Card>
       <SectionTitle icon={<History className="size-5" strokeWidth={1.75} />}>Histórico de gerações</SectionTitle>
-      {error ? <p className="text-sm text-rose-400">{error}</p> : null}
+      {error ? <p className="texto-corpo text-danger">{error}</p> : null}
       {items === null && !error ? (
-        <div className="flex items-center gap-2 text-sm text-zinc-500"><Loader2 className="size-4 animate-spin" /> carregando…</div>
+        <div className="texto-corpo flex items-center gap-2 text-muted"><Loader2 className="size-4 animate-spin" /> carregando…</div>
       ) : items && items.length === 0 ? (
-        <p className="text-sm text-zinc-400">Nenhuma geração ainda. Gere um README em um projeto para ver o histórico aqui.</p>
+        <p className="texto-corpo text-secondary">Nenhuma geração ainda. Gere um README em um projeto para ver o histórico aqui.</p>
       ) : items ? (
         <div>{items.map((g) => <HistoryRow key={g.id} gen={g} />)}</div>
       ) : null}
@@ -480,8 +472,8 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-8 md:px-10 md:py-10">
-      <h1 className="text-3xl font-bold tracking-tight text-zinc-100">Configurações</h1>
-      {user ? <p className="mt-1 text-sm text-zinc-400">{user.email}</p> : null}
+      <h1 className="texto-titulo-pagina text-foreground">Configurações</h1>
+      {user ? <p className="texto-corpo mt-1 text-secondary">{user.email}</p> : null}
 
       {/* Abas */}
       <div className="mt-6 flex gap-1 border-b border-stroke">
@@ -492,10 +484,10 @@ export default function ProfilePage() {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id)}
-              className={`-mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition ${
+              className={`texto-corpo-medio -mb-px inline-flex items-center gap-2 border-b-2 px-4 py-2.5 transition ${
                 active
                   ? "border-brand text-brand"
-                  : "border-transparent text-zinc-400 hover:text-zinc-100"
+                  : "border-transparent text-secondary hover:text-foreground"
               }`}
             >
               {t.icon}

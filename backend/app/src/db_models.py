@@ -216,6 +216,9 @@ class Project(Base):
     tree: Mapped[str] = mapped_column(Text, nullable=False, default="")
     diff: Mapped[str] = mapped_column(Text, nullable=False, default="")
     commits: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    is_pinned: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default=text("false")
+    )
     extra: Mapped[dict] = mapped_column(JSONB, nullable=False, default=dict)
     created_at: Mapped[datetime] = _created()
     updated_at: Mapped[datetime] = _updated()
@@ -234,6 +237,7 @@ class Project(Base):
         "id", "user_id", "folder_name", "name", "path", "source", "github_repo",
         "language", "framework", "main_file", "dependence_file_name",
         "description", "readme", "changelog", "tree", "diff", "commits",
+        "is_pinned",
     )
 
     def to_dict(self) -> dict:

@@ -30,7 +30,8 @@ class Project:
         diff: str = "",
         commits: str = "",
         source: str = "local",
-        github_repo: str = ""
+        github_repo: str = "",
+        is_pinned: bool | None = None,
     ):
         self.id = id
         self.name = name
@@ -50,6 +51,7 @@ class Project:
         self.commits = commits
         self.source = source          # "local" | "github"
         self.github_repo = github_repo  # "owner/repo" para source="github"
+        self.is_pinned = is_pinned
 
     
     
@@ -171,6 +173,10 @@ class Project:
         data = row.to_dict()
         if getattr(row, "extra", None):
             data.update(row.extra)
+        data["is_pinned"] = bool(getattr(row, "is_pinned", False))
+        data["has_readme"] = bool(
+            data.get("has_readme") or (data.get("readme") or "").strip()
+        )
         return data
 
     def get_all_projects(self):
@@ -185,12 +191,31 @@ class Project:
             rows = (
                 s.query(ProjectRow)
                 .filter(ProjectRow.user_id == uid)
-                .order_by(ProjectRow.created_at)
+                .order_by(ProjectRow.is_pinned.desc(), ProjectRow.created_at.desc())
                 .all()
             )
             for row in rows:
                 projects.append(self._row_to_dict(row))
         return projects
+
+    def set_pinned(self, folder_name: str, is_pinned: bool) -> dict | None:
+        """Atualiza o estado fixado (is_pinned) de um projeto do usuário atual."""
+        from app.src.db import session_scope
+        from app.src.db_models import Project as ProjectRow
+        from app.src.service.user_context import current_user_id
+
+        uid = current_user_id()
+        with session_scope() as s:
+            row = (
+                s.query(ProjectRow)
+                .filter(ProjectRow.user_id == uid, ProjectRow.folder_name == folder_name)
+                .one_or_none()
+            )
+            if row is None:
+                return None
+            row.is_pinned = bool(is_pinned)
+            s.flush()
+            return self._row_to_dict(row)
 
     def find_project_by_folder_name(self, folder_name: str):
         """Carrega o projeto do usuário atual, popula os atributos e retorna self (ou None)."""

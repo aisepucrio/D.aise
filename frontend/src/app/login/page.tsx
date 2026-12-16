@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, LogIn, UserPlus } from "lucide-react";
+import { Botao, Logo } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 
 type Mode = "login" | "register";
@@ -29,11 +29,11 @@ export default function LoginPage() {
     try {
       if (isLogin) {
         await login(email.trim(), password);
-        router.replace("/");
+        router.replace("/projects");
       } else {
         await register(email.trim(), password, name.trim());
         await login(email.trim(), password);
-        router.replace("/");
+        router.replace("/projects");
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha na autenticação.");
@@ -43,28 +43,26 @@ export default function LoginPage() {
   }
 
   const inputClass =
-    "w-full rounded-lg border border-stroke bg-surface-input px-4 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
+    "texto-corpo w-full rounded-8 border border-stroke bg-surface-input px-4 py-2.5 text-foreground placeholder:text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background-app px-6 py-10">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-100">
-            Transform Code to <span className="text-brand">D.aise</span>
-          </h1>
-          <p className="mt-2 text-sm text-zinc-400">
+          <Logo as="h1" />
+          <p className="texto-corpo mt-2 text-secondary">
             {isLogin ? "Entre na sua conta para continuar." : "Crie uma conta para começar."}
           </p>
         </div>
 
         <form
           onSubmit={handleSubmit}
-          className="rounded-xl border border-stroke bg-surface-card p-6 shadow-glow-brand md:p-8"
+          className="rounded-12 border border-stroke bg-surface-card p-6 shadow-glow-brand md:p-8"
         >
           <div className="flex flex-col gap-4">
             {!isLogin ? (
               <div>
-                <label htmlFor="name" className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+                <label htmlFor="name" className="texto-rotulo mb-1.5 block text-muted">
                   Nome
                 </label>
                 <input
@@ -80,7 +78,7 @@ export default function LoginPage() {
             ) : null}
 
             <div>
-              <label htmlFor="email" className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+              <label htmlFor="email" className="texto-rotulo mb-1.5 block text-muted">
                 E-mail
               </label>
               <input
@@ -96,7 +94,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-muted">
+              <label htmlFor="password" className="texto-rotulo mb-1.5 block text-muted">
                 Senha
               </label>
               <input
@@ -111,27 +109,22 @@ export default function LoginPage() {
               />
             </div>
 
-            {error ? <p className="text-sm text-rose-400">{error}</p> : null}
-            {notice ? <p className="text-sm text-brand">{notice}</p> : null}
+            {error ? <p className="texto-corpo text-danger">{error}</p> : null}
+            {notice ? <p className="texto-corpo text-brand">{notice}</p> : null}
 
-            <button
+            <Botao
               type="submit"
-              disabled={isBusy}
-              className="mt-1 inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-70"
-            >
-              {isBusy ? (
-                <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-              ) : isLogin ? (
-                <LogIn className="size-4" strokeWidth={2} />
-              ) : (
-                <UserPlus className="size-4" strokeWidth={2} />
-              )}
-              {isLogin ? "Entrar" : "Criar conta"}
-            </button>
+              tipo="primario"
+              icone={isLogin ? "login" : "userPlus"}
+              label={isLogin ? "Entrar" : "Criar conta"}
+              carregando={isBusy}
+              larguraTotal
+              className="mt-1"
+            />
           </div>
         </form>
 
-        <p className="mt-5 text-center text-sm text-zinc-400">
+        <p className="texto-corpo mt-5 text-center text-secondary">
           {isLogin ? "Não tem conta?" : "Já tem conta?"}{" "}
           <button
             type="button"
@@ -140,7 +133,7 @@ export default function LoginPage() {
               setError(null);
               setNotice(null);
             }}
-            className="font-medium text-brand hover:underline"
+            className="texto-corpo-medio text-brand hover:underline"
           >
             {isLogin ? "Criar conta" : "Entrar"}
           </button>

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { Check, Info, Loader2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { Botao } from "@/components/ui";
 import ModelPicker, { type ModelSelection } from "./ModelPicker";
 
 export type GenerateReadmeFormData = {
@@ -57,16 +58,16 @@ function FormCheckboxRow({
       <span
         className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border transition ${checked
           ? "border-brand bg-brand"
-          : "border-zinc-600 bg-black/50 group-hover:border-zinc-500"
+          : "border-stroke bg-surface-sunken group-hover:border-muted"
           }`}
         aria-hidden
       >
         {checked ? (
-          <Check className="size-2.5 text-zinc-950" strokeWidth={3.5} aria-hidden />
+          <Check className="size-2.5 text-on-brand" strokeWidth={3.5} aria-hidden />
         ) : null}
       </span>
       <span
-        className={`text-sm leading-snug transition ${checked ? "text-zinc-100" : "text-zinc-400 group-hover:text-white"
+        className={`texto-corpo transition ${checked ? "text-foreground" : "text-secondary group-hover:text-foreground"
           }`}
       >
         {label}
@@ -135,28 +136,28 @@ export default function GenerateReadmeModal({
     >
       <button
         type="button"
-        className="absolute inset-0 z-0 cursor-default bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 z-0 cursor-default bg-on-brand/70 backdrop-blur-sm"
         aria-label="Close dialog"
         onClick={onClose}
       />
       <div
-        className="relative z-10 flex max-h-[min(90dvh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-xl border border-white/5 bg-[#0f0f10] shadow-2xl ring-1 ring-white/5"
+        className="relative z-10 flex max-h-[min(90dvh,640px)] w-full max-w-lg flex-col overflow-hidden rounded-12 border border-stroke bg-surface-card shadow-2xl ring-1 ring-stroke"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-stroke px-6 py-4">
           <h2
             id={titleId}
-            className="text-base font-semibold tracking-tight text-zinc-100"
+            className="texto-titulo-card text-foreground"
           >
             Generate README
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200"
+            className="rounded-6 p-1.5 text-muted transition hover:bg-surface-elevated hover:text-foreground"
             aria-label="Close"
           >
             <X className="size-5" strokeWidth={1.75} />
@@ -176,7 +177,7 @@ export default function GenerateReadmeModal({
             {/* Seletor de provedor — só aparece com LLM ligado */}
             {state.useLlm ? (
               <div className="mb-2">
-                <label className="mb-2 block text-xs font-medium uppercase tracking-wide text-muted">
+                <label className="texto-rotulo mb-2 block text-muted">
                   Provedor de IA
                 </label>
                 <ModelPicker
@@ -186,7 +187,7 @@ export default function GenerateReadmeModal({
                 />
               </div>
             ) : null}
-            <p className="pt-1 text-sm text-zinc-400">
+            <p className="texto-corpo-sm pt-1 text-secondary">
               Selecione as informações a incluir na geração do README:
             </p>
 
@@ -241,21 +242,18 @@ export default function GenerateReadmeModal({
 
             <div className="border-t border-stroke pt-5 space-y-3">
               {submitError ? (
-                <p className="rounded-lg border border-rose-900/60 bg-rose-950/30 px-4 py-2.5 text-sm text-rose-400">
+                <p className="texto-corpo rounded-8 border border-danger/30 bg-danger/10 px-4 py-2.5 text-danger">
                   {submitError}
                 </p>
               ) : null}
-              <button
+              <Botao
                 type="submit"
-                // disabled={isSubmitting || !hasUsableModel || !state.model}
-                disabled={isSubmitting || (state.useLlm && (!hasUsableModel || !state.model))}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-500 py-2.5 text-sm font-semibold text-black transition hover:bg-green-400 disabled:cursor-not-allowed disabled:opacity-70"
-              >
-                {isSubmitting ? (
-                  <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-                ) : null}
-                {isSubmitting ? "Generating…" : "Generate README"}
-              </button>
+                tipo="primario"
+                label={isSubmitting ? "Generating…" : "Generate README"}
+                carregando={isSubmitting}
+                disabled={state.useLlm && (!hasUsableModel || !state.model)}
+                larguraTotal
+              />
             </div>
           </form>
         </div>

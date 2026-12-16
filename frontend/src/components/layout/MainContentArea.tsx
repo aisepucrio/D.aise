@@ -11,7 +11,7 @@ export default function MainContentArea({
 
   return (
     <main
-      className={`min-h-[calc(100vh-4rem)] pt-16 transition-[padding] duration-300 ease-out ${
+      className={`min-h-screen bg-background-app transition-[padding] duration-200 ease-out ${
         collapsed ? "pl-16" : "pl-64"
       }`}
     >

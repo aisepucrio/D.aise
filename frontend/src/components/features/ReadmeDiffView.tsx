@@ -104,15 +104,15 @@ function toSplitRows(ops: DiffOp[]): SplitRow[] {
 }
 
 const LINE_BG: Record<DiffType | "empty", string> = {
-  add: "bg-emerald-500/10",
-  remove: "bg-rose-500/10",
+  add: "bg-brand/10",
+  remove: "bg-danger/10",
   context: "",
-  empty: "bg-black/20",
+  empty: "bg-surface-sunken/60",
 };
 const LINE_TEXT: Record<DiffType | "empty", string> = {
-  add: "text-emerald-200",
-  remove: "text-rose-200",
-  context: "text-zinc-400",
+  add: "text-brand",
+  remove: "text-danger",
+  context: "text-secondary",
   empty: "text-transparent",
 };
 const SIGN: Record<DiffType, string> = { add: "+", remove: "−", context: " " };
@@ -139,25 +139,25 @@ export default function ReadmeDiffView({
     <div className="flex flex-col">
       {/* Barra de status do diff */}
       <div className="flex items-center justify-between gap-3 border-b border-stroke px-4 py-2">
-        <div className="flex items-center gap-3 text-xs">
-          <span className="font-mono text-emerald-300">+{additions}</span>
-          <span className="font-mono text-rose-300">−{removals}</span>
+        <div className="texto-legenda flex items-center gap-3">
+          <span className="texto-mono text-brand">+{additions}</span>
+          <span className="texto-mono text-danger">−{removals}</span>
           {identical ? (
-            <span className="text-zinc-500">
+            <span className="text-muted">
               Sem diferenças em relação ao README atual.
             </span>
           ) : null}
         </div>
 
         {/* Alternância Unified / Split (igual ao GitHub) */}
-        <div className="flex overflow-hidden rounded-lg border border-stroke">
+        <div className="flex overflow-hidden rounded-8 border border-stroke">
           <button
             type="button"
             onClick={() => setMode("unified")}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition ${
+            className={`texto-legenda-medio inline-flex items-center gap-1.5 px-3 py-1.5 transition ${
               mode === "unified"
                 ? "bg-brand/10 text-brand"
-                : "text-zinc-400 hover:bg-white/5"
+                : "text-secondary hover:bg-surface-elevated"
             }`}
           >
             <Rows3 className="size-3.5" strokeWidth={1.75} aria-hidden />
@@ -166,10 +166,10 @@ export default function ReadmeDiffView({
           <button
             type="button"
             onClick={() => setMode("split")}
-            className={`inline-flex items-center gap-1.5 border-l border-stroke px-3 py-1.5 text-xs font-medium transition ${
+            className={`texto-legenda-medio inline-flex items-center gap-1.5 border-l border-stroke px-3 py-1.5 transition ${
               mode === "split"
                 ? "bg-brand/10 text-brand"
-                : "text-zinc-400 hover:bg-white/5"
+                : "text-secondary hover:bg-surface-elevated"
             }`}
           >
             <Columns2 className="size-3.5" strokeWidth={1.75} aria-hidden />
@@ -179,16 +179,16 @@ export default function ReadmeDiffView({
       </div>
 
       {/* Corpo do diff */}
-      <div className="h-[600px] overflow-auto rounded-b-lg bg-black/40 font-mono text-xs leading-relaxed">
+      <div className="texto-mono h-[600px] overflow-auto rounded-b-8 bg-surface-sunken">
         {mode === "unified" ? (
           <table className="w-full border-collapse">
             <tbody>
               {ops.map((op, idx) => (
                 <tr key={idx} className={LINE_BG[op.type]}>
-                  <td className="select-none border-r border-stroke/40 px-1 text-right align-top text-[11px] text-zinc-600">
+                  <td className="texto-micro select-none border-r border-stroke px-1 text-right align-top text-muted">
                     {op.oldNo ?? ""}
                   </td>
-                  <td className="select-none border-r border-stroke/40 px-1 text-right align-top text-[11px] text-zinc-600">
+                  <td className="texto-micro select-none border-r border-stroke px-1 text-right align-top text-muted">
                     {op.newNo ?? ""}
                   </td>
                   <td
@@ -212,7 +212,7 @@ export default function ReadmeDiffView({
                 <tr key={idx}>
                   {/* Coluna esquerda (atual) */}
                   <td
-                    className={`w-[9%] select-none border-r border-stroke/40 px-1 text-right align-top text-[11px] text-zinc-600 ${LINE_BG[row.left.type]}`}
+                    className={`texto-micro w-[9%] select-none border-r border-stroke px-1 text-right align-top text-muted ${LINE_BG[row.left.type]}`}
                   >
                     {row.left.no ?? ""}
                   </td>
@@ -223,7 +223,7 @@ export default function ReadmeDiffView({
                   </td>
                   {/* Coluna direita (proposto) */}
                   <td
-                    className={`w-[9%] select-none border-l border-r border-stroke/40 px-1 text-right align-top text-[11px] text-zinc-600 ${LINE_BG[row.right.type]}`}
+                    className={`texto-micro w-[9%] select-none border-l border-r border-stroke px-1 text-right align-top text-muted ${LINE_BG[row.right.type]}`}
                   >
                     {row.right.no ?? ""}
                   </td>

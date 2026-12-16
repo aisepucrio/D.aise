@@ -1,7 +1,7 @@
 export default function Tree() {
   // TODO: implement tree component
   return (
-    <div className="rounded-md border border-dashed border-stroke bg-surface-card/50 p-4 text-sm text-zinc-400">
+    <div className="texto-corpo rounded-8 border border-dashed border-stroke bg-surface-card/50 p-4 text-secondary">
       tree component
     </div>
   );

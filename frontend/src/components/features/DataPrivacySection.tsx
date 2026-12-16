@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { AlertTriangle, KeyRound, Loader2 } from "lucide-react";
+import { AlertTriangle, KeyRound } from "lucide-react";
+import { Botao } from "@/components/ui";
 import { clearCredentials } from "@/services/api";
 import { useConfirm } from "@/context/ConfirmContext";
 
@@ -53,36 +54,34 @@ function DangerRow({
   return (
     <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="flex items-start gap-3">
-        <span className="mt-0.5 text-rose-400">{icon}</span>
+        <span className="mt-0.5 text-danger">{icon}</span>
         <div>
-          <p className="text-sm font-medium text-zinc-100">{title}</p>
-          <p className="mt-0.5 max-w-md text-xs text-zinc-400">{description}</p>
-          {result ? <p className="mt-1 text-xs text-brand">{result}</p> : null}
-          {error ? <p className="mt-1 text-xs text-rose-400">{error}</p> : null}
+          <p className="texto-corpo-medio text-foreground">{title}</p>
+          <p className="texto-legenda mt-0.5 max-w-md text-secondary">{description}</p>
+          {result ? <p className="texto-legenda mt-1 text-brand">{result}</p> : null}
+          {error ? <p className="texto-legenda mt-1 text-danger">{error}</p> : null}
         </div>
       </div>
 
-      <button
-        type="button"
+      <Botao
+        tipo="perigo"
+        label={buttonLabel}
+        carregando={busy}
         onClick={handleClick}
-        disabled={busy}
-        className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 text-xs font-medium text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-70"
-      >
-        {busy ? <Loader2 className="size-3.5 animate-spin" strokeWidth={2} /> : null}
-        {buttonLabel}
-      </button>
+        className="shrink-0"
+      />
     </div>
   );
 }
 
 export default function DataPrivacySection() {
   return (
-    <div className="rounded-xl border border-rose-500/30 bg-surface-card p-6 md:p-8">
+    <div className="rounded-12 border border-danger/30 bg-surface-card p-6 md:p-8">
       <div className="mb-2 flex items-center gap-2">
-        <AlertTriangle className="size-5 text-rose-400" strokeWidth={1.75} aria-hidden />
-        <h2 className="text-lg font-semibold text-zinc-100">Zona de perigo — Limpar dados</h2>
+        <AlertTriangle className="size-5 text-danger" strokeWidth={1.75} aria-hidden />
+        <h2 className="texto-titulo-card text-foreground">Zona de perigo — Limpar dados</h2>
       </div>
-      <p className="mb-2 text-sm text-zinc-400">
+      <p className="texto-corpo-sm mb-2 text-secondary">
         Ações irreversíveis sobre os seus dados. Não deixam rastro.
       </p>
 

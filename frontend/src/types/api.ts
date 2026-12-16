@@ -62,6 +62,7 @@ export type ApiProject = {
   dependence_file_name: string;
   dependence_file_content: string;
   has_readme: boolean | undefined;
+  is_pinned?: boolean;
   source: "local" | "github";
   github_repo: string;
   readme: string;

@@ -5,7 +5,7 @@ export default function Input() {
       type="text"
       readOnly
       placeholder="Input"
-      className="w-full max-w-md rounded-md border border-gray-300 px-3 py-2 text-sm shadow-sm focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+      className="texto-corpo w-full max-w-md rounded-8 border border-stroke bg-surface-input px-3 py-2 text-foreground placeholder:text-muted shadow-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
     />
   );
 }

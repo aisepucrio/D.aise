@@ -1,61 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# D.aise — Frontend
 
-## Getting Started
+Interface web do **D.aise** construída com Next.js, TypeScript e Tailwind CSS.
 
-First, run the development server:
+## Executando localmente
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Acesse em [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Tokens de cor (DAISE-561)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Toda cor da interface vem de um token semântico definido em [`src/styles/tokens.css`](./src/styles/tokens.css) e exposto no Tailwind em [`tailwind.config.ts`](./tailwind.config.ts). Não use valores hexadecimais (`#...`) ou `rgb(...)` soltos em componentes — referencie sempre o token pelo **papel**, nunca pelo valor.
 
-## Learn More
+### Regra de uso
 
-To learn more about Next.js, take a look at the following resources:
+> **Verde (`--cor-acao`)** = onde clicar.
+> **Lilás (`--cor-apoio`)** = o que está acontecendo ou é especial (gerando, fixado, passos).
+> **Vermelho (`--cor-erro`)** = só para erro.
+> **Nunca verde e lilás no mesmo elemento.**
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Tokens base (seção Cores do Figma)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Token CSS | Classe Tailwind | Valor | Papel / onde usar |
+| --- | --- | --- | --- |
+| `--cor-fundo` | `background-app` | `#1F1F1F` | Fundo das telas Projetos e Novo Projeto |
+| `--cor-sidebar` | `surface-sidebar` | `#2C2C2C` | Fundo da sidebar |
+| `--cor-acao` | `brand` | `#AEE659` | Botões primários, link "Gerar", ícone "README gerado", status pronto |
+| `--cor-apoio` | `accent` | `#A78BFA` | Pin dos fixados, anel do avatar, status gerando |
+| `--cor-erro` | `danger` | `#F87171` | Status e mensagens de erro |
+| `--cor-texto-principal` | `foreground` | `#FFFFFF` | Títulos, nome do projeto, item ativo do menu |
+| `--cor-texto-secundario` | `secondary` | `#B3B3B3` | Descrições, filtros inativos |
+| `--cor-texto-terciario` | `muted` | `#8A8A8A` | Metadados, placeholders, "README ainda não gerado" |
 
-## Deploy on Vercel
+### Tokens complementares
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Token CSS | Classe Tailwind | Valor | Papel / onde usar |
+| --- | --- | --- | --- |
+| `--cor-superficie` | `surface-card` | `#242424` | Cards de projeto, caixa do estado vazio |
+| `--cor-afundado` | `surface-sunken` / `surface-input` | `#1A1A1A` | Campo de busca, campo de URL, seletor Local/GitHub, cards de passos |
+| `--cor-elevado` | `surface-elevated` / `surface-hover` | `#2F2F2F` | Filtro ativo ("Todos"), botão secundário, aba ativa (GitHub) |
+| `--cor-borda` | `stroke` | `#FFFFFF` a 8% | Borda dos cards e campos, divisores |
+| `--cor-apoio-suave` | `accent-soft` | `#A78BFA` a 12% | Fundo do número dos passos e da tag de versão (`v3`) |
+| `--cor-apoio-texto` | `accent-text` | `#C4B5FD` | Texto do número dos passos e da tag de versão (`v3`) |
+| `--cor-texto-sobre-acao` | `on-brand` | `#121212` | Texto em cima do verde (botões primários) |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Tokens de tipografia (DAISE-562)
 
+Fontes carregadas no bundle (`src/app/layout.tsx`): **Bruno Ace** (`400`), **Space Grotesk** (`400`, `500`, `700`) e **Space Mono** (`400`).
 
-“This software is distributed under the MIT License.”
+Todo texto deve usar uma das classes de token abaixo (definidas em [`src/styles/tokens.css`](./src/styles/tokens.css) e [`tailwind.config.ts`](./tailwind.config.ts)) em vez de `font-size` / `font-weight` soltos:
 
-MIT License
+| Token | Classe | Fonte | Peso | Tamanho / linha | Espaç. | Onde aparece |
+| --- | --- | --- | --- | --- | --- | --- |
+| `logo` | `texto-logo` | Bruno Ace | 400 | 24 / 100% | 0 | Logo "D.aise" (sidebar e login) |
+| `titulo-pagina` | `texto-titulo-pagina` | Space Grotesk | 500 | 32 / auto | -0.6px | "Projetos", "Novo Projeto" |
+| `titulo-secao` | `texto-titulo-secao` | Space Grotesk | 500 | 24 / auto | -0.3px | "Comece seu primeiro projeto" |
+| `titulo-card` | `texto-titulo-card` | Space Grotesk | 500 | 17 / auto | 0 | Nome no card |
+| `corpo-lg` | `texto-corpo-lg` | Space Grotesk | 400 | 15 / 22 | 0 | Texto do estado vazio |
+| `nav` | `texto-nav` / `texto-nav-ativo` | Space Grotesk | 500 (ativo 700) | 15 / auto | 0 | Itens da sidebar |
+| `botao` | `texto-botao` | Space Grotesk | 700 | 14 / auto | 0 | Botões ("Novo Projeto", etc.) |
+| `corpo` | `texto-corpo` / `texto-corpo-medio` | Space Grotesk | 400 / 500 | 14 / auto | 0 | Nome do usuário, listas, inputs |
+| `corpo-sm` | `texto-corpo-sm` | Space Grotesk | 400 | 13 / 19 | 0 | Descrição do card |
+| `rotulo` | `texto-rotulo` | Space Grotesk | 700, maiúsculas | 13 / auto | 1px | "FIXADOS", rótulos de seção |
+| `legenda` | `texto-legenda` / `texto-legenda-medio` | Space Grotesk | 400 / 500 | 12 / auto | 0 | E-mail, "Gerar", README gerado |
+| `mono` | `texto-mono` | Space Mono | 400 | 12 / auto | 0 | "GitHub · TypeScript · React" |
+| `micro` | `texto-micro` | Space Grotesk | 500 | 11 / auto | 0 | Contadores, tag de versão |
 
-Copyright (c) 2026 
+Para mais detalhes sobre componentes e padrões visuais, consulte [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) ou abra `/design-system` em desenvolvimento.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+## Licença
 
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
+Distribuído sob a licença MIT. Veja o arquivo [LICENSE](../LICENSE) na raiz do repositório.

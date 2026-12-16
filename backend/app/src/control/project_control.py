@@ -157,6 +157,10 @@ class ProjectControl:
         projects_list = project.get_all_projects()
         return projects_list
 
+    def set_project_pinned(self, folder_name: str, is_pinned: bool):
+        project = Project()
+        return project.set_pinned(folder_name, is_pinned)
+
     def get_tree_by_folder_name(self, folder_name: str):
         # Cria o objeto Project e carrega todos os dados do JSON
         project_model = Project().find_project_by_folder_name(folder_name)
@@ -335,6 +339,12 @@ class ProjectControl:
             print("Erro ao parsear JSON:", e)
             # parsed = {"error": "Invalid JSON returned by LLM", "raw": raw_response}
             return {"error": "Invalid JSON returned by LLM", "raw": raw_response}, 500
+        except RuntimeError as e:
+            print("Erro de configuração/execução LLM:", e)
+            return {"error": str(e)}, 400
+        except Exception as e:
+            print("Erro inesperado em analyze_with_llm:", e)
+            return {"error": str(e)}, 500
 
 
         return parsed, 200

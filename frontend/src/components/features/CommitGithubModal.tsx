@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useId, useState } from "react";
-import { GitCommit, Loader2, X } from "lucide-react";
+import { X } from "lucide-react";
+import { Botao } from "@/components/ui";
 
 export type CommitGithubModalProps = {
   open: boolean;
@@ -13,7 +14,7 @@ export type CommitGithubModalProps = {
 };
 
 const inputClass =
-  "w-full rounded-lg border border-stroke bg-black/50 px-3 py-2.5 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500";
+  "texto-corpo w-full rounded-8 border border-stroke bg-surface-input px-3 py-2.5 text-foreground placeholder:text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand";
 
 export default function CommitGithubModal({
   open,
@@ -60,28 +61,28 @@ export default function CommitGithubModal({
     >
       <button
         type="button"
-        className="absolute inset-0 z-0 cursor-default bg-black/70 backdrop-blur-sm"
+        className="absolute inset-0 z-0 cursor-default bg-on-brand/70 backdrop-blur-sm"
         aria-label="Close dialog"
         onClick={onClose}
       />
       <div
-        className="relative z-10 flex w-full max-w-md flex-col overflow-hidden rounded-xl border border-white/5 bg-[#0f0f10] shadow-2xl ring-1 ring-white/5"
+        className="relative z-10 flex w-full max-w-md flex-col overflow-hidden rounded-12 border border-stroke bg-surface-card shadow-2xl ring-1 ring-stroke"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex shrink-0 items-center justify-between border-b border-white/5 px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-stroke px-6 py-4">
           <h2
             id={titleId}
-            className="text-base font-semibold tracking-tight text-zinc-100"
+            className="texto-titulo-card text-foreground"
           >
             Commit to GitHub
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md p-1.5 text-zinc-500 transition hover:bg-white/5 hover:text-zinc-200"
+            className="rounded-6 p-1.5 text-muted transition hover:bg-surface-elevated hover:text-foreground"
             aria-label="Close"
           >
             <X className="size-5" strokeWidth={1.75} />
@@ -92,9 +93,9 @@ export default function CommitGithubModal({
           <div>
             <label
               htmlFor={`${idPrefix}-commit-title`}
-              className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-zinc-500"
+              className="texto-rotulo mb-1.5 block text-muted"
             >
-              Commit title <span className="text-rose-400">*</span>
+              Commit title <span className="text-danger">*</span>
             </label>
             <input
               id={`${idPrefix}-commit-title`}
@@ -111,9 +112,9 @@ export default function CommitGithubModal({
           <div>
             <label
               htmlFor={`${idPrefix}-commit-message`}
-              className="mb-1.5 block text-xs font-medium uppercase tracking-wide text-zinc-500"
+              className="texto-rotulo mb-1.5 block text-muted"
             >
-              Commit message <span className="text-zinc-600">(optional)</span>
+              Commit message <span className="text-muted">(optional)</span>
             </label>
             <textarea
               id={`${idPrefix}-commit-message`}
@@ -126,32 +127,28 @@ export default function CommitGithubModal({
           </div>
 
           {submitError ? (
-            <p className="rounded-lg border border-rose-900/60 bg-rose-950/30 px-4 py-2.5 text-sm text-rose-400">
+            <p className="texto-corpo rounded-8 border border-danger/30 bg-danger/10 px-4 py-2.5 text-danger">
               {submitError}
             </p>
           ) : null}
 
           <div className="flex gap-2 border-t border-stroke pt-4">
-            <button
-              type="button"
-              onClick={onClose}
+            <Botao
+              tipo="secundario"
+              label="Cancel"
               disabled={isSubmitting}
-              className="flex-1 rounded-lg border border-stroke bg-black/30 py-2.5 text-sm font-medium text-zinc-200 transition hover:bg-white/5 disabled:opacity-60"
-            >
-              Cancel
-            </button>
-            <button
+              onClick={onClose}
+              className="flex-1"
+            />
+            <Botao
               type="submit"
-              disabled={isSubmitting || !commitTitle.trim()}
-              className="inline-flex flex-1 items-center justify-center gap-2 rounded-lg bg-brand py-2.5 text-sm font-semibold text-black transition hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {isSubmitting ? (
-                <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-              ) : (
-                <GitCommit className="size-4" strokeWidth={1.75} />
-              )}
-              {isSubmitting ? "Committing…" : "Confirm commit"}
-            </button>
+              tipo="primario"
+              icone="commit"
+              label={isSubmitting ? "Committing…" : "Confirm commit"}
+              carregando={isSubmitting}
+              disabled={!commitTitle.trim()}
+              className="flex-1"
+            />
           </div>
         </form>
       </div>

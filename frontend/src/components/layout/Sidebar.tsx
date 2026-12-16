@@ -1,261 +1,170 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
-import {
-  useParams,
-  usePathname,
-  useRouter,
-} from "next/navigation";
-import {
-  BookMarked,
-  Folder,
-  Search,
-  Trash2,
-  PanelLeftClose,
-  PanelLeftOpen,
-} from "lucide-react";
+import { Suspense } from "react";
+import { useParams, usePathname } from "next/navigation";
 
-import { usePromptLab } from "@/context/PromptLabContext";
+import {
+  AvatarUsuario,
+  Botao,
+  Icone,
+  LinhaDeProjeto,
+  Logo,
+  NavItem,
+} from "@/components/ui";
+import { useAuth } from "@/context/AuthContext";
+import { useProjects } from "@/context/ProjectsContext";
 import { useSidebar } from "@/context/SidebarContext";
-import { useConfirm } from "@/context/ConfirmContext";
-import { deleteProject, getProjects } from "@/services/api";
-import type { ApiProject } from "@/types/api";
-import PromptLibraryPanel from "@/components/features/PromptLibraryPanel";
-
+import { isNavActive, sidebarNav } from "./nav-config";
 
 function SidebarInner() {
   const pathname = usePathname();
-  const router = useRouter();
   const params = useParams<{ id?: string }>();
-  const selectedProjectId = params.id ?? null;
+  const selectedProjectId = params.id ? decodeURIComponent(params.id) : null;
 
-  const [projectsOpen, setProjectsOpen] = useState(false);
-  const [projects, setProjects] = useState<ApiProject[]>([]);
-  const [search, setSearch] = useState("");
-
+  const { user, logout } = useAuth();
   const { collapsed, toggleCollapsed } = useSidebar();
+  const { pinnedProjects, isNewProjectModalOpen, openNewProjectModal } =
+    useProjects();
 
-  const isPromptLab =
-    pathname === "/prompt-lab" ||
-    pathname.startsWith("/prompt-lab/");
+  const isNewProjectActive =
+    isNewProjectModalOpen || pathname === "/projects/new";
+  const isConfigActive =
+    !isNewProjectActive &&
+    (pathname === "/profile" || pathname === "/config-model");
 
-  // const { isLibraryOpen, toggleLibrary, newPrompt } =
-  //   usePromptLab();
-  const { newPrompt } = usePromptLab();
-  const confirm = useConfirm();
-
-  useEffect(() => {
-    getProjects()
-      .then(setProjects)
-      .catch(() => setProjects([]));
-  }, [selectedProjectId]);
-
-  const filteredProjects = projects.filter((p) =>
-    p.name.toLowerCase().includes(search.toLowerCase()),
-  );
-
-  function handleProjectSelect(folderName: string) {
-    if (selectedProjectId === folderName) {
-      router.push("/projects");
-    } else {
-      router.push(`/projects/${encodeURIComponent(folderName)}`);
-    }
-  }
-
-  async function handleDeleteProject(
-    folderName: string,
-    projectName: string,
-  ) {
-    const ok = await confirm({
-      title: "Excluir projeto?",
-      description: `O projeto "${projectName}" será removido. Esta ação não pode ser desfeita.`,
-      confirmLabel: "Excluir",
-      danger: true,
-    });
-    if (!ok) return;
-
-    try {
-      await deleteProject(folderName);
-
-      setProjects((prev) =>
-        prev.filter((p) => p.folder_name !== folderName),
-      );
-
-      if (selectedProjectId === folderName) {
-        router.push("/projects");
-      }
-    } catch { }
-  }
+  const displayName =
+    user?.name?.trim() || user?.email?.split("@")[0] || "Usuário";
+  const avatarInitial = displayName.charAt(0).toUpperCase();
 
   return (
     <aside
-      className={`relative left-0  z-100 flex h-[calc(100vh-4rem)] flex-col border-r border-stroke bg-black transition-all duration-300 ${collapsed ? "w-16" : "w-64"
-        }`}
+      className={`fixed left-0 top-0 z-50 flex h-screen flex-col border-r border-stroke bg-surface-sidebar transition-[width] duration-200 ease-out ${
+        collapsed ? "w-16" : "w-64"
+      }`}
     >
-      <div className="flex items-center justify-end p-3">
+      {/* Topo: Logo + botão recolher */}
+      <div
+        className={`flex h-16 shrink-0 items-center ${
+          collapsed ? "justify-center px-2" : "justify-between px-4"
+        }`}
+      >
+        {!collapsed && <Logo href="/projects" />}
+
         <button
-          onClick={() => toggleCollapsed()}
-          className="rounded-md p-2 text-zinc-400 hover:bg-zinc-800 hover:text-white"
+          type="button"
+          onClick={toggleCollapsed}
+          title={collapsed ? "Expandir barra lateral" : "Recolher barra lateral"}
+          aria-label={
+            collapsed ? "Expandir barra lateral" : "Recolher barra lateral"
+          }
+          className="rounded-8 p-1.5 text-muted transition-colors hover:bg-surface-elevated hover:text-foreground"
         >
-          {collapsed ? (
-            <PanelLeftOpen size={18} />
-          ) : (
-            <PanelLeftClose size={18} />
-          )}
+          <Icone nome={collapsed ? "panelOpen" : "panel"} tamanho={18} />
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 pb-6">
-        <nav
-          className="flex flex-col gap-1"
-          aria-label="Navegação lateral"
-        >
-          <div>
-            <button
-              type="button"
-              onClick={() =>
-                !collapsed &&
-                setProjectsOpen((o) => !o)
-              }
-              className={`flex w-full items-center rounded-lg py-2.5 text-sm font-medium transition-colors ${projectsOpen
-                ? "border-l-2 border-brand bg-surface-card/90 text-brand"
-                : "border-l-2 border-transparent text-zinc-400 hover:bg-stroke/40 hover:text-zinc-100"
-                } ${collapsed
-                  ? "justify-center px-0"
-                  : "gap-3 pl-3 pr-3"
-                }`}
-            >
-              <Folder
-                className={`size-5 shrink-0 ${projectsOpen
-                  ? "text-brand"
-                  : "text-zinc-400"
-                  }`}
-              />
-
-              {!collapsed && (
-                <span className="min-w-0 flex-1">
-                  Projects
-                </span>
-              )}
-            </button>
-
-            {!collapsed && projectsOpen ? (
-              <div className="ml-3 mt-3 space-y-3 border-l border-stroke/60 pl-3">
-                <div className="relative">
-                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-zinc-500" />
-
-                  <input
-                    type="search"
-                    placeholder="Search"
-                    value={search}
-                    onChange={(e) =>
-                      setSearch(e.target.value)
-                    }
-                    className="w-full rounded-input border border-stroke bg-surface-input py-2 pl-9 pr-3 text-sm text-foreground"
-                  />
-                </div>
-
-                <ul className="space-y-1">
-                  {filteredProjects.map((project) => {
-                    const isSelected =
-                      selectedProjectId ===
-                      project.folder_name;
-
-                    return (
-                      <li
-                        key={project.folder_name}
-                        className="group flex items-center gap-1"
-                      >
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleProjectSelect(
-                              project.folder_name,
-                            )
-                          }
-                          className={`flex min-w-0 flex-1 rounded-lg px-2.5 py-2 text-left text-sm font-medium transition-colors ${isSelected
-                            ? "border border-brand/50 bg-surface-card/90 text-brand"
-                            : "border border-transparent text-zinc-400 hover:bg-stroke/40 hover:text-zinc-100"
-                            }`}
-                        >
-                          <span className="truncate font-mono">
-                            {project.name}
-                          </span>
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() =>
-                            handleDeleteProject(
-                              project.folder_name,
-                              project.name,
-                            )
-                          }
-                          className="shrink-0 rounded p-1 text-zinc-600 opacity-0 transition-opacity hover:bg-rose-900/30 hover:text-rose-400 group-hover:opacity-100"
-                        >
-                          <Trash2 className="size-3.5" />
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-
-                <button
-                  type="button"
-                  onClick={() => router.push("/")}
-                  className="w-full rounded-lg bg-brand py-2.5 text-center text-sm font-semibold text-black"
-                >
-                  + New Project
-                </button>
-              </div>
-            ) : null}
-          </div>
-
-         {isPromptLab && !collapsed ? (
-            // <div className="mt-4 flex flex-col gap-3 border-t border-stroke/60 pt-4">
-              <div className="mt-6 flex flex-col gap-4 border-t-2 border-zinc-700/80 pt-5">
-              {/* isso é o botao q abre o prompt lav menu. remover */}
-              {/* <button
-                type="button"
-                onClick={toggleLibrary}
-                className={`flex w-full items-center rounded-lg py-2.5 text-sm font-medium transition-colors ${
-                  collapsed
-                    ? "justify-center px-0"
-                    : "gap-3 pl-3 pr-3"
-                }`}
-              >
-                <BookMarked className="size-5 shrink-0" />
-
-                {!collapsed && "Prompt Library"}
-              </button> */}
-
-              {!collapsed && (
-                <button
-                  type="button"
-                  onClick={newPrompt}
-                  className="w-full rounded-lg bg-brand py-2.5 text-center text-sm font-semibold text-black"
-                >
-                  + New Prompt
-                </button>
-              )}
-              <PromptLibraryPanel />
-
-            </div>
-          ) : null}
-        </nav>
+      {/* CTA: + Novo Projeto */}
+      <div className={collapsed ? "px-3 pb-4" : "px-4 pb-6"}>
+        <Botao
+          tipo="primario"
+          icone="plus"
+          label="Novo Projeto"
+          ativo={isNewProjectActive}
+          larguraTotal={!collapsed}
+          apenasIcone={collapsed}
+          onClick={openNewProjectModal}
+        />
       </div>
-      {/* {isPromptLab && !collapsed && (
-        <div className="border-t border-stroke/60">
-          <PromptLibraryPanel />
+
+      {/* Navegação principal + Fixados */}
+      <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto px-3">
+        <nav className="flex flex-col gap-1" aria-label="Navegação principal">
+          {sidebarNav.map(({ href, label, icone, exact }) => (
+            <NavItem
+              key={href}
+              href={href}
+              icone={icone}
+              label={label}
+              ativo={!isNewProjectActive && isNavActive(pathname, href, exact)}
+              recolhido={collapsed}
+            />
+          ))}
+        </nav>
+
+        {/* Seção FIXADOS */}
+        <div>
+          {!collapsed && (
+            <p className="texto-rotulo mb-2 px-3 text-muted">
+              Fixados
+            </p>
+          )}
+
+          {pinnedProjects.length === 0 ? (
+            !collapsed ? (
+              <p className="texto-legenda px-3 py-1 text-muted/80">
+                Nenhum projeto fixado
+              </p>
+            ) : null
+          ) : (
+            <ul className="flex flex-col gap-1">
+              {pinnedProjects.map((project) => (
+                <li key={project.folder_name}>
+                  <LinhaDeProjeto
+                    nome={project.name || project.folder_name}
+                    fixado
+                    ativo={selectedProjectId === project.folder_name}
+                    href={`/projects/${encodeURIComponent(project.folder_name)}`}
+                    recolhido={collapsed}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
-      )} */}
+      </div>
+
+      {/* Rodapé: Configurações, Sair e Avatar/Usuário */}
+      <div className="shrink-0 px-3 pb-4 pt-2">
+        <div className="flex flex-col gap-1">
+          <NavItem
+            href="/profile"
+            icone="settings"
+            label="Configurações"
+            ativo={isConfigActive}
+            recolhido={collapsed}
+          />
+          <NavItem
+            icone="logout"
+            label="Sair"
+            ativo={false}
+            onClick={() => logout()}
+            recolhido={collapsed}
+          />
+        </div>
+
+        {user ? (
+          <div className="mt-4 border-t border-stroke pt-3">
+            <AvatarUsuario
+              nome={displayName}
+              email={user.email}
+              inicial={avatarInitial}
+              href="/profile"
+              recolhido={collapsed}
+            />
+          </div>
+        ) : null}
+      </div>
     </aside>
   );
 }
 
 export default function Sidebar() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense
+      fallback={
+        <aside className="fixed left-0 top-0 z-50 h-screen w-64 border-r border-stroke bg-surface-sidebar" />
+      }
+    >
       <SidebarInner />
     </Suspense>
   );
