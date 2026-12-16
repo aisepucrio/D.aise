@@ -1,8 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Check, Copy, Download, GitCommit, GitCompare, Loader2 } from "lucide-react";
+import { GitCompare } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import { Botao } from "@/components/ui";
 import type { ApiProject } from "@/types/api";
 import { applyReadme, applyReadmeGithub, gitCommitReadme } from "@/services/api";
 import CommitGithubModal from "./CommitGithubModal";
@@ -22,32 +23,19 @@ function OverwriteReadmeModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-      <div className="w-full max-w-md rounded-xl border border-stroke bg-surface-card p-6 shadow-2xl">
-        <h2 className="text-lg font-semibold text-zinc-100">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-on-brand/70 px-4">
+      <div className="w-full max-w-md rounded-12 border border-stroke bg-surface-card p-6 shadow-2xl">
+        <h2 className="texto-titulo-card text-foreground">
           Save README in project?
         </h2>
 
-        <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+        <p className="texto-corpo-sm mt-3 text-secondary">
           This will overwrite the current file in the local repository.
         </p>
 
         <div className="mt-6 flex justify-end gap-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-stroke bg-black/30 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-white/5"
-          >
-            Cancel
-          </button>
-
-          <button
-            type="button"
-            onClick={onConfirm}
-            className="rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-black transition hover:bg-brand/90"
-          >
-            Confirm
-          </button>
+          <Botao tipo="secundario" label="Cancel" onClick={onClose} />
+          <Botao tipo="primario" label="Confirm" onClick={onConfirm} />
         </div>
       </div>
     </div>
@@ -197,7 +185,7 @@ export default function ReadmeResultSection({
   return (
     <div
       ref={sectionRef}
-      className="flex flex-col rounded-xl border border-stroke bg-surface-card overflow-hidden"
+      className="flex flex-col rounded-12 border border-stroke bg-surface-card overflow-hidden"
     >
       {/* Header + tabs */}
       {/* Header */}
@@ -205,7 +193,7 @@ export default function ReadmeResultSection({
         <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           {/* Left */}
           <div className="flex flex-col gap-3">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-brand">
+            <span className="texto-rotulo text-brand">
               Generated README
             </span>
 
@@ -220,10 +208,10 @@ export default function ReadmeResultSection({
                       setDiffOn(false);
                       setTab(t);
                     }}
-                    className={`border-b-2 px-4 py-2 text-xs font-medium uppercase tracking-wide transition ${
+                    className={`texto-legenda-medio border-b-2 px-4 py-2 uppercase transition ${
                       tab === t && !diffOn
                         ? "border-brand text-brand"
-                        : "border-transparent text-zinc-500 hover:text-zinc-300"
+                        : "border-transparent text-muted hover:text-secondary"
                     }`}
                   >
                     {t === "markdown" ? "Markdown" : "Preview"}
@@ -238,22 +226,22 @@ export default function ReadmeResultSection({
                   role="switch"
                   aria-checked={diffOn}
                   onClick={() => setDiffOn((v) => !v)}
-                  className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1 text-xs font-medium transition ${
+                  className={`texto-legenda-medio inline-flex items-center gap-2 rounded-pilula border px-2.5 py-1 transition ${
                     diffOn
                       ? "border-brand/50 bg-brand/10 text-brand"
-                      : "border-stroke text-zinc-400 hover:text-zinc-200"
+                      : "border-stroke text-secondary hover:text-foreground"
                   }`}
                   title="Comparar o README proposto com o atual"
                 >
                   <GitCompare className="size-3.5" strokeWidth={1.75} aria-hidden />
                   Diff
                   <span
-                    className={`relative inline-block h-4 w-7 shrink-0 rounded-full transition ${
-                      diffOn ? "bg-brand" : "bg-zinc-700"
+                    className={`relative inline-block h-4 w-7 shrink-0 rounded-pilula transition ${
+                      diffOn ? "bg-brand" : "bg-surface-elevated"
                     }`}
                   >
                     <span
-                      className={`absolute top-0.5 size-3 rounded-full bg-black transition-all ${
+                      className={`absolute top-0.5 size-3 rounded-pilula bg-on-brand transition-all ${
                         diffOn ? "left-3.5" : "left-0.5"
                       }`}
                     />
@@ -266,78 +254,50 @@ export default function ReadmeResultSection({
           {/* Actions */}
           <div className="flex flex-wrap gap-2">
             {/* Copy */}
-            <button
-              type="button"
+            <Botao
+              tipo="secundario"
+              icone={copied ? "check" : "copy"}
+              label={copied ? "Copied!" : "Copy"}
               onClick={handleCopy}
-              className="inline-flex items-center gap-2 rounded-lg border border-stroke bg-black/30 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-white/5"
-            >
-              {copied ? (
-                <Check className="size-4 text-brand" strokeWidth={2} />
-              ) : (
-                <Copy className="size-4" strokeWidth={1.75} />
-              )}
-              {copied ? "Copied!" : "Copy"}
-            </button>
+            />
 
             {/* Download */}
-            <button
-              type="button"
+            <Botao
+              tipo="secundario"
+              icone="download"
+              label="Download Markdown"
               onClick={handleDownload}
-              className="inline-flex items-center gap-2 rounded-lg border border-stroke bg-black/30 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-white/5"
-            >
-              <Download className="size-4" strokeWidth={1.75} />
-              Download Markdown
-            </button>
+            />
 
             {/* Apply local */}
             {isLocal ? (
-              <button
-                type="button"
-                // onClick={handleApply}
+              <Botao
+                tipo="secundario"
+                icone={applyState === "success" ? "check" : undefined}
+                label={applyState === "success" ? "Applied!" : "Apply to disk"}
+                carregando={applyState === "loading"}
                 onClick={() => {
                   if (project.has_readme) {
                     setOverwriteModalOpen(true);
                     return;
                   }
-
                   handleApply();
                 }}
-                disabled={applyState === "loading"}
-                className="inline-flex items-center gap-2 rounded-lg border border-stroke bg-black/30 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:bg-white/5 disabled:opacity-60"
-              >
-                {applyState === "loading" ? (
-                  <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-                ) : applyState === "success" ? (
-                  <Check className="size-4 text-brand" strokeWidth={2} />
-                ) : null}
-
-                {applyState === "success" ? "Applied!" : "Apply to disk"}
-              </button>
+              />
             ) : null}
 
             {/* Commit github */}
             {isGithub ? (
-              <button
-                type="button"
+              <Botao
+                tipo="primario"
+                icone={commitState === "success" ? "check" : "commit"}
+                label={commitState === "success" ? "Committed!" : "Commit to GitHub"}
+                carregando={commitState === "loading"}
                 onClick={() => {
                   setCommitError(null);
                   setCommitModalOpen(true);
                 }}
-                disabled={commitState === "loading"}
-                className="inline-flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-black transition hover:bg-brand/90 disabled:opacity-60"
-              >
-                {commitState === "loading" ? (
-                  <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-                ) : commitState === "success" ? (
-                  <Check className="size-4" strokeWidth={2} />
-                ) : (
-                  <GitCommit className="size-4" strokeWidth={1.75} />
-                )}
-
-                {commitState === "success"
-                  ? "Committed!"
-                  : "Commit to GitHub"}
-              </button>
+              />
             ) : null}
           </div>
         </div>
@@ -346,7 +306,7 @@ export default function ReadmeResultSection({
       {/* Content */}
       <div className="px-6 py-5">
         {diffOn && hasOldReadme ? (
-          <div className="rounded-lg border border-stroke bg-black/40">
+          <div className="rounded-8 border border-stroke bg-surface-sunken">
             <ReadmeDiffView oldText={oldReadmeText} newText={editableReadme} />
           </div>
         ) : tab === "markdown" ? (
@@ -354,11 +314,11 @@ export default function ReadmeResultSection({
             // readOnly
             value={editableReadme}
             onChange={(e) => setEditableReadme(e.target.value)}
-            className="h-[600px] w-full resize-none rounded-lg border border-stroke bg-black/40 px-4 py-3 font-mono text-xs leading-relaxed text-zinc-200 focus:outline-none"
+            className="texto-mono h-[600px] w-full resize-none rounded-8 border border-stroke bg-surface-sunken px-4 py-3 text-foreground focus:outline-none"
             aria-label="README gerado (markdown)"
           />
         ) : (
-          <div className="h-[600px] overflow-y-auto rounded-lg border border-stroke bg-black/40 px-5 py-4 prose prose-invert prose-sm max-w-none text-zinc-200 prose-headings:text-zinc-100 prose-headings:font-semibold prose-a:text-brand prose-code:text-brand prose-code:bg-white/5 prose-code:rounded prose-code:px-1 prose-pre:bg-black/60 prose-pre:border prose-pre:border-stroke">
+          <div className="h-[600px] overflow-y-auto rounded-8 border border-stroke bg-surface-sunken px-5 py-4 prose prose-invert prose-sm max-w-none text-secondary prose-headings:text-foreground prose-headings:font-medium prose-a:text-brand prose-code:text-brand prose-code:bg-surface-elevated prose-code:rounded-6 prose-code:px-1 prose-pre:bg-background-app prose-pre:border prose-pre:border-stroke">
             <ReactMarkdown>{editableReadme}</ReactMarkdown>
           </div>
         )}
@@ -366,7 +326,7 @@ export default function ReadmeResultSection({
 
       {/* Error */}
       {actionError ? (
-        <p className="shrink-0 px-6 pb-2 text-sm text-rose-400">{actionError}</p>
+        <p className="texto-corpo shrink-0 px-6 pb-2 text-danger">{actionError}</p>
       ) : null}
 
 

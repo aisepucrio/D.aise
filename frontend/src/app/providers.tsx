@@ -3,10 +3,11 @@
 import { useEffect, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
-import Header from "@/components/layout/Header";
 import Sidebar from "@/components/layout/Sidebar";
 import MainContentArea from "@/components/layout/MainContentArea";
+import NewProjectModal from "@/components/features/NewProjectModal";
 import { PromptLabProvider } from "@/context/PromptLabContext";
+import { ProjectsProvider } from "@/context/ProjectsContext";
 import { SidebarProvider } from "@/context/SidebarContext";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { ConfirmProvider } from "@/context/ConfirmContext";
@@ -23,15 +24,15 @@ function FullScreenSpinner() {
 function AppShell({ children }: { children: ReactNode }) {
   return (
     <ConfirmProvider>
-      <PromptLabProvider>
-        <SidebarProvider>
-          <Header />
-          <div className="fixed left-0 top-16 z-[100] flex h-[calc(100vh-4rem)]">
+      <ProjectsProvider>
+        <PromptLabProvider>
+          <SidebarProvider>
             <Sidebar />
-          </div>
-          <MainContentArea>{children}</MainContentArea>
-        </SidebarProvider>
-      </PromptLabProvider>
+            <MainContentArea>{children}</MainContentArea>
+            <NewProjectModal />
+          </SidebarProvider>
+        </PromptLabProvider>
+      </ProjectsProvider>
     </ConfirmProvider>
   );
 }
@@ -47,7 +48,7 @@ function AuthGate({ children }: { children: ReactNode }) {
       router.replace("/login");
     }
     if (status === "authenticated" && isLoginRoute) {
-      router.replace("/");
+      router.replace("/projects");
     }
   }, [status, isLoginRoute, router]);
 

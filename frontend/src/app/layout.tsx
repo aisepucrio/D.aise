@@ -1,11 +1,24 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Bruno_Ace, Space_Grotesk, Space_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "./providers";
 
-const inter = Inter({
+const brunoAce = Bruno_Ace({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["400"],
+  variable: "--font-bruno-ace",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-space-grotesk",
+});
+
+const spaceMono = Space_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-space-mono",
 });
 
 export const metadata: Metadata = {
@@ -19,10 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`h-full ${inter.variable}`}>
-      <body
-        className={`${inter.className} min-h-full bg-background-app font-sans text-zinc-100 antialiased`}
-      >
+    <html
+      lang="pt-BR"
+      className={`h-full ${brunoAce.variable} ${spaceGrotesk.variable} ${spaceMono.variable}`}
+    >
+      <body className="min-h-full bg-background-app font-sans text-foreground antialiased">
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

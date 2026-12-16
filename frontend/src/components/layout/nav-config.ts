@@ -1,18 +1,22 @@
-import type { LucideIcon } from "lucide-react";
-import { FlaskConical, Folder } from "lucide-react";
+import type { NomeIcone } from "@/components/ui";
 
-/** Links da barra superior (Header). */
-export const headerNav: readonly {
+/** Links principais da Sidebar. */
+export const sidebarNav: readonly {
   href: string;
   label: string;
-  icon: LucideIcon;
+  icone: NomeIcone;
+  exact?: boolean;
 }[] = [
-  { href: "/", label: "Home", icon: Folder },
-  { href: "/projects", label: "Projects", icon: Folder },
-  { href: "/prompt-lab", label: "Prompt Lab", icon: FlaskConical },
+  { href: "/projects", label: "Projetos", icone: "folder", exact: true },
+  { href: "/prompt-lab", label: "Prompt Lab", icone: "library" },
 ] as const;
 
-export function isActive(pathname: string, href: string) {
-  if (href === "/") return pathname === "/";
+export function isNavActive(
+  pathname: string,
+  href: string,
+  exact = false,
+): boolean {
+  if (href === "/projects" && pathname === "/") return true;
+  if (exact) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
 }

@@ -1,0 +1,139 @@
+/*
+ * DAISE-561 · Tokens de cor
+ * Fonte da verdade: seção Cores do Figma (nó 83:197) + tokens complementares das telas.
+ * Regra de uso:
+ * - Verde (--cor-acao): onde clicar.
+ * - Lilás (--cor-apoio): o que está acontecendo ou é especial (gerando, fixado, passos).
+ * - Vermelho (--cor-erro): só para erro.
+ * - Nunca verde e lilás no mesmo elemento.
+ */
+
+:root {
+  /* Canais RGB dos tokens (suporte a modificadores de opacidade do Tailwind) */
+  --cor-fundo-rgb: 31 31 31;
+  --cor-sidebar-rgb: 44 44 44;
+  --cor-acao-rgb: 174 230 89;
+  --cor-apoio-rgb: 167 139 250;
+  --cor-erro-rgb: 248 113 113;
+  --cor-texto-principal-rgb: 255 255 255;
+  --cor-texto-secundario-rgb: 179 179 179;
+  --cor-texto-terciario-rgb: 138 138 138;
+
+  --cor-superficie-rgb: 36 36 36;
+  --cor-afundado-rgb: 26 26 26;
+  --cor-elevado-rgb: 47 47 47;
+  --cor-apoio-texto-rgb: 196 181 253;
+  --cor-texto-sobre-acao-rgb: 18 18 18;
+
+  /* 8 tokens base (seção Cores do Figma) */
+  --cor-fundo: #1F1F1F;
+  --cor-sidebar: #2C2C2C;
+  --cor-acao: #AEE659;
+  --cor-apoio: #A78BFA;
+  --cor-erro: #F87171;
+  --cor-texto-principal: #FFFFFF;
+  --cor-texto-secundario: #B3B3B3;
+  --cor-texto-terciario: #8A8A8A;
+
+  /* 7 tokens complementares (usados nas telas) */
+  --cor-superficie: #242424;
+  --cor-afundado: #1A1A1A;
+  --cor-elevado: #2F2F2F;
+  --cor-borda: rgb(255 255 255 / 0.08);
+  --cor-apoio-suave: rgb(167 139 250 / 0.12);
+  --cor-apoio-texto: #C4B5FD;
+  --cor-texto-sobre-acao: #121212;
+
+  /* Raios padronizados (DAISE-560): 6, 8, 12, 16, 999 */
+  --raio-6: 6px;
+  --raio-8: 8px;
+  --raio-12: 12px;
+  --raio-16: 16px;
+  --raio-pilula: 999px;
+
+  /* ─── Tokens de tipografia (DAISE-562) ──────────────────────────────────── */
+  --fonte-logo: var(--font-bruno-ace), ui-sans-serif, system-ui, sans-serif;
+  --fonte-principal: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --fonte-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* logo: Bruno Ace 400, 24px / 100%, 0% */
+  --texto-logo-tamanho: 24px;
+  --texto-logo-peso: 400;
+  --texto-logo-linha: 1;
+  --texto-logo-espacamento: 0px;
+
+  /* titulo-pagina: Space Grotesk 500, 32 / auto, -0.6px */
+  --texto-titulo-pagina-tamanho: 32px;
+  --texto-titulo-pagina-peso: 500;
+  --texto-titulo-pagina-linha: 1.2;
+  --texto-titulo-pagina-espacamento: -0.6px;
+
+  /* titulo-secao: Space Grotesk 500, 24 / auto, -0.3px */
+  --texto-titulo-secao-tamanho: 24px;
+  --texto-titulo-secao-peso: 500;
+  --texto-titulo-secao-linha: 1.25;
+  --texto-titulo-secao-espacamento: -0.3px;
+
+  /* titulo-card: Space Grotesk 500, 17 / auto, 0 */
+  --texto-titulo-card-tamanho: 17px;
+  --texto-titulo-card-peso: 500;
+  --texto-titulo-card-linha: 1.3;
+  --texto-titulo-card-espacamento: 0px;
+
+  /* corpo-lg: Space Grotesk 400, 15 / 22, 0 */
+  --texto-corpo-lg-tamanho: 15px;
+  --texto-corpo-lg-peso: 400;
+  --texto-corpo-lg-linha: 22px;
+  --texto-corpo-lg-espacamento: 0px;
+
+  /* nav: Space Grotesk 500 (ativo 700), 15 / auto, 0 */
+  --texto-nav-tamanho: 15px;
+  --texto-nav-peso: 500;
+  --texto-nav-ativo-peso: 700;
+  --texto-nav-linha: 1.35;
+  --texto-nav-espacamento: 0px;
+
+  /* botao: Space Grotesk 700, 14 / auto, 0 */
+  --texto-botao-tamanho: 14px;
+  --texto-botao-peso: 700;
+  --texto-botao-linha: 1.2;
+  --texto-botao-espacamento: 0px;
+
+  /* corpo: Space Grotesk 400 / 500, 14 / auto, 0 */
+  --texto-corpo-tamanho: 14px;
+  --texto-corpo-peso: 400;
+  --texto-corpo-medio-peso: 500;
+  --texto-corpo-linha: 1.45;
+  --texto-corpo-espacamento: 0px;
+
+  /* corpo-sm: Space Grotesk 400, 13 / 19, 0 */
+  --texto-corpo-sm-tamanho: 13px;
+  --texto-corpo-sm-peso: 400;
+  --texto-corpo-sm-linha: 19px;
+  --texto-corpo-sm-espacamento: 0px;
+
+  /* rotulo: Space Grotesk 700, maiúsculas, 13 / auto, 1px */
+  --texto-rotulo-tamanho: 13px;
+  --texto-rotulo-peso: 700;
+  --texto-rotulo-linha: 1.2;
+  --texto-rotulo-espacamento: 1px;
+
+  /* legenda: Space Grotesk 400 / 500, 12 / auto, 0 */
+  --texto-legenda-tamanho: 12px;
+  --texto-legenda-peso: 400;
+  --texto-legenda-medio-peso: 500;
+  --texto-legenda-linha: 1.4;
+  --texto-legenda-espacamento: 0px;
+
+  /* mono: Space Mono 400, 12 / auto, 0 */
+  --texto-mono-tamanho: 12px;
+  --texto-mono-peso: 400;
+  --texto-mono-linha: 1.45;
+  --texto-mono-espacamento: 0px;
+
+  /* micro: Space Grotesk 500, 11 / auto, 0 */
+  --texto-micro-tamanho: 11px;
+  --texto-micro-peso: 500;
+  --texto-micro-linha: 1.2;
+  --texto-micro-espacamento: 0px;
+}

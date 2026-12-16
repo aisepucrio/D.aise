@@ -53,7 +53,7 @@ export function Select({ value, onChange, options, id }: SelectProps) {
         aria-controls={listId}
         data-open={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full min-h-[2.75rem] items-center gap-3 rounded-xl border border-stroke bg-surface-input px-4 py-2.5 text-left text-sm font-medium text-foreground shadow-sm outline-none transition-colors hover:border-zinc-600 focus-visible:border-green-500 focus-visible:ring-1 focus-visible:ring-green-500 data-[open=true]:border-zinc-600"
+        className="texto-corpo-medio flex w-full min-h-[2.75rem] items-center gap-3 rounded-12 border border-stroke bg-surface-input px-4 py-2.5 text-left text-foreground shadow-sm outline-none transition-colors hover:border-muted/60 focus-visible:border-brand focus-visible:ring-1 focus-visible:ring-brand data-[open=true]:border-muted/60"
       >
         <span className="min-w-0 flex-1 truncate">{selected?.label}</span>
         <ChevronDown
@@ -68,7 +68,7 @@ export function Select({ value, onChange, options, id }: SelectProps) {
           id={listId}
           role="listbox"
           aria-activedescendant={open ? `${listId}-${value}` : undefined}
-          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-xl border border-stroke bg-surface-card py-1 shadow-xl shadow-black/40 ring-1 ring-white/5"
+          className="absolute left-0 right-0 z-50 mt-1.5 max-h-60 overflow-auto rounded-12 border border-stroke bg-surface-card py-1 shadow-xl ring-1 ring-stroke"
         >
           {options.map((opt) => {
             const isSelected = opt.value === value;
@@ -83,10 +83,10 @@ export function Select({ value, onChange, options, id }: SelectProps) {
                     onChange(opt.value);
                     close();
                   }}
-                  className={`flex w-full items-center px-4 py-2.5 text-left text-sm font-medium outline-none transition-colors focus-visible:bg-zinc-800 ${
+                  className={`texto-corpo-medio flex w-full items-center px-4 py-2.5 text-left outline-none transition-colors focus-visible:bg-surface-elevated ${
                     isSelected
                       ? "bg-brand/10 text-brand"
-                      : "text-foreground hover:bg-zinc-800/95 hover:text-zinc-100"
+                      : "text-foreground hover:bg-surface-elevated"
                   }`}
                 >
                   {opt.label}

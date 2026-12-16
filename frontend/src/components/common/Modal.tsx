@@ -1,7 +1,7 @@
 export default function Modal() {
   // TODO: implement modal component
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-lg">
+    <div className="texto-corpo rounded-8 border border-stroke bg-surface-card p-4 text-foreground shadow-lg">
       Modal
     </div>
   );

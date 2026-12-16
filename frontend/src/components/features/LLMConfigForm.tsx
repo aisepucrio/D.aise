@@ -10,8 +10,8 @@ import {
   HardDrive,
   Loader2,
   Plus,
-  Save,
 } from "lucide-react";
+import { Botao } from "@/components/ui";
 import { type SelectOption } from "@/components/ui/Select";
 import { getLlmConfig, getModels, saveLlmConfig } from "@/services/api";
 import type { ApiLlmConfig, ApiModelOption } from "@/types/api";
@@ -32,7 +32,7 @@ function FieldLabel({
   return (
     <label
       htmlFor={htmlFor}
-      className="mb-2 block text-xs font-medium uppercase tracking-wide text-muted"
+      className="texto-rotulo mb-2 block text-muted"
     >
       {children}
     </label>
@@ -230,7 +230,7 @@ export default function LLMConfigForm() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 p-8 text-sm text-zinc-500">
+      <div className="texto-corpo flex items-center gap-2 p-8 text-muted">
         <Loader2 className="size-4 animate-spin" strokeWidth={2} />
         Carregando configuração…
       </div>
@@ -239,11 +239,11 @@ export default function LLMConfigForm() {
 
   return (
     <form
-      className="rounded-xl border border-stroke bg-surface-card p-6 shadow-glow-brand md:p-8"
+      className="rounded-12 border border-stroke bg-surface-card p-6 shadow-glow-brand md:p-8"
       onSubmit={handleSave}
     >
       {error ? (
-        <p className="mb-4 text-sm text-rose-400">{error}</p>
+        <p className="texto-corpo mb-4 text-danger">{error}</p>
       ) : null}
 
       <div className="space-y-6">
@@ -257,10 +257,10 @@ export default function LLMConfigForm() {
                   key={p.value}
                   type="button"
                   onClick={() => handleProviderChange(p.value)}
-                  className={`flex-1 rounded-lg border px-3 py-2 text-sm font-medium transition ${
+                  className={`texto-corpo-medio flex-1 rounded-8 border px-3 py-2 transition ${
                     active
                       ? "border-brand/50 bg-brand/10 text-brand"
-                      : "border-stroke bg-surface-input text-zinc-400 hover:text-zinc-200"
+                      : "border-stroke bg-surface-input text-secondary hover:text-foreground"
                   }`}
                 >
                   {p.label}
@@ -272,7 +272,7 @@ export default function LLMConfigForm() {
 
         <div>
           <FieldLabel htmlFor="llm-credential">{credentialLabel}</FieldLabel>
-          <div className="flex rounded-lg border border-stroke bg-surface-input shadow-sm transition-colors focus-within:border-green-500 focus-within:ring-1 focus-within:ring-green-500">
+          <div className="flex rounded-8 border border-stroke bg-surface-input shadow-sm transition-colors focus-within:border-brand focus-within:ring-1 focus-within:ring-brand">
             <input
               id="llm-credential"
               type={showPassword ? "text" : "password"}
@@ -280,7 +280,7 @@ export default function LLMConfigForm() {
               onChange={(e) => setApiKey(e.target.value)}
               onBlur={() => persist()}
               placeholder={credentialPlaceholder}
-              className="min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-sm font-medium text-foreground placeholder:text-muted focus:outline-none focus:ring-0"
+              className="texto-corpo-medio min-w-0 flex-1 border-0 bg-transparent px-4 py-2.5 text-foreground placeholder:text-muted focus:outline-none focus:ring-0"
               autoComplete="off"
             />
             <div className="flex shrink-0 items-center gap-1 border-l border-stroke pr-2 pl-1">
@@ -296,7 +296,7 @@ export default function LLMConfigForm() {
               <button
                 type="button"
                 onClick={() => setShowPassword((v) => !v)}
-                className="rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-800/80 hover:text-zinc-200"
+                className="rounded-6 p-1.5 text-secondary transition hover:bg-surface-elevated hover:text-foreground"
                 aria-label={showPassword ? "Hide" : "Show"}
               >
                 {showPassword ? (
@@ -314,10 +314,10 @@ export default function LLMConfigForm() {
                 <button
                   type="button"
                   onClick={() => handleStorageModeChange("cloud")}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
+                  className={`texto-legenda-medio inline-flex items-center gap-1.5 rounded-6 border px-3 py-1.5 transition ${
                     storageMode === "cloud"
                       ? "border-brand/50 bg-brand/10 text-brand"
-                      : "border-stroke bg-surface-input text-zinc-400 hover:text-zinc-200"
+                      : "border-stroke bg-surface-input text-secondary hover:text-foreground"
                   }`}
                 >
                   <Cloud className="size-3.5" strokeWidth={1.75} aria-hidden />
@@ -326,17 +326,17 @@ export default function LLMConfigForm() {
                 <button
                   type="button"
                   onClick={() => handleStorageModeChange("local")}
-                  className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition ${
+                  className={`texto-legenda-medio inline-flex items-center gap-1.5 rounded-6 border px-3 py-1.5 transition ${
                     storageMode === "local"
                       ? "border-brand/50 bg-brand/10 text-brand"
-                      : "border-stroke bg-surface-input text-zinc-400 hover:text-zinc-200"
+                      : "border-stroke bg-surface-input text-secondary hover:text-foreground"
                   }`}
                 >
                   <HardDrive className="size-3.5" strokeWidth={1.75} aria-hidden />
                   Local (apenas no servidor)
                 </button>
               </div>
-              <p className="mt-2 text-xs text-muted">
+              <p className="texto-legenda mt-2 text-muted">
                 {storageMode === "cloud"
                   ? "A credencial é cifrada e guardada no banco."
                   : "A credencial fica só no host, fora do banco."}
@@ -348,7 +348,7 @@ export default function LLMConfigForm() {
         {modelOptions.length > 0 ? (
           <div>
             <FieldLabel>{`Model (${modelOptions.length} disponíveis)`}</FieldLabel>
-            <div className="max-h-72 overflow-y-auto rounded-lg border border-stroke bg-surface-input">
+            <div className="max-h-72 overflow-y-auto rounded-8 border border-stroke bg-surface-input">
               {modelOptions.map((m) => {
                 const active = m.value === model;
                 return (
@@ -356,11 +356,11 @@ export default function LLMConfigForm() {
                     key={m.value}
                     type="button"
                     onClick={() => handleModelChange(m.value)}
-                    className={`flex w-full items-center justify-between gap-3 border-b border-stroke/60 px-4 py-2.5 text-left text-sm transition last:border-b-0 ${
-                      active ? "bg-brand/10 text-brand" : "text-zinc-300 hover:bg-white/5"
+                    className={`texto-corpo-medio flex w-full items-center justify-between gap-3 border-b border-stroke px-4 py-2.5 text-left transition last:border-b-0 ${
+                      active ? "bg-brand/10 text-brand" : "text-secondary hover:bg-surface-elevated hover:text-foreground"
                     }`}
                   >
-                    <span className="font-medium">{m.label}</span>
+                    <span>{m.label}</span>
                     {active ? <Check className="size-4 shrink-0" strokeWidth={2} aria-hidden /> : null}
                   </button>
                 );
@@ -380,7 +380,7 @@ export default function LLMConfigForm() {
               value={temperature}
               onChange={(e) => setTemperature(Number(e.target.value))}
               onBlur={() => persist()}
-              className="w-full min-h-[2.75rem] rounded-lg border border-stroke bg-surface-input px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-zinc-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+              className="texto-corpo-medio w-full min-h-[2.75rem] rounded-8 border border-stroke bg-surface-input px-4 py-2.5 text-foreground shadow-sm transition-colors hover:border-muted/60 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             />
           </div>
           <div>
@@ -391,7 +391,7 @@ export default function LLMConfigForm() {
               value={tokens}
               onChange={(e) => setTokens(Number(e.target.value))}
               onBlur={() => persist()}
-              className="w-full min-h-[2.75rem] rounded-lg border border-stroke bg-surface-input px-4 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:border-zinc-700 focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
+              className="texto-corpo-medio w-full min-h-[2.75rem] rounded-8 border border-stroke bg-surface-input px-4 py-2.5 text-foreground shadow-sm transition-colors hover:border-muted/60 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             />
           </div>
         </div>
@@ -399,20 +399,15 @@ export default function LLMConfigForm() {
       </div>
 
       <div className="mt-8 flex items-center justify-center gap-3 border-t border-stroke pt-6">
-        <button
+        <Botao
           type="submit"
-          disabled={isSaving}
-          className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-70"
-        >
-          {isSaving ? (
-            <Loader2 className="size-4 animate-spin" strokeWidth={2} />
-          ) : (
-            <Save className="size-4" strokeWidth={1.75} />
-          )}
-          {isSaving ? "Saving…" : "Save changes"}
-        </button>
+          tipo="primario"
+          icone="save"
+          label={isSaving ? "Saving…" : "Save changes"}
+          carregando={isSaving}
+        />
         {saveSuccess ? (
-          <span className="flex items-center gap-1.5 text-sm text-brand">
+          <span className="texto-corpo flex items-center gap-1.5 text-brand">
             <CheckCircle2 className="size-4" strokeWidth={2} />
             Salvo!
           </span>

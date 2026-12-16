@@ -130,6 +130,16 @@ export function getProjects(): Promise<ApiProject[]> {
   return req("/projects/");
 }
 
+export function setProjectPinned(
+  folderName: string,
+  isPinned: boolean,
+): Promise<{ folder_name: string; is_pinned: boolean; project: ApiProject }> {
+  return req(`/projects/${encodeURIComponent(folderName)}/pin`, {
+    method: "PATCH",
+    body: JSON.stringify({ is_pinned: isPinned }),
+  });
+}
+
 export async function chooseLocalRepository(): Promise<{
   status: number;
   message: string;

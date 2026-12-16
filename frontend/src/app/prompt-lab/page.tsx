@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo } from "react";
-import { Loader2, Save, Trash2 } from "lucide-react";
+import PromptLibraryPanel from "@/components/features/PromptLibraryPanel";
+import { Botao } from "@/components/ui";
 import { Select, type SelectOption } from "@/components/ui/Select";
 import {
   PROMPT_TYPE_ORDER,
@@ -100,189 +101,203 @@ export default function PromptLabPage() {
   );
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] px-6 py-8 md:px-10 md:py-10">
+    <div className="min-h-screen bg-background-app px-6 py-8 md:px-10 md:py-10">
       {isLibraryOpen ? (
         <span className="sr-only">Prompt Library aberta</span>
       ) : null}
-      <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-bold tracking-tight text-zinc-100 md:text-4xl">
-            Prompt Lab
-          </h1>
-          <p className="mt-2 max-w-2xl text-base text-zinc-400">
-            Engineer high-performance prompts with real-time variable injection
-            and version control.
-          </p>
+      <div className="mx-auto flex max-w-7xl flex-col gap-8 xl:flex-row xl:items-start">
+        {/* Biblioteca interna de prompts (anteriormente na sidebar global) */}
+        <div className="w-full shrink-0 xl:w-72">
+          <div className="overflow-hidden rounded-12 border border-stroke bg-surface-card">
+            <div className="border-b border-stroke p-3">
+              <Botao
+                tipo="primario"
+                icone="plus"
+                label="Novo Prompt"
+                larguraTotal
+                onClick={newPrompt}
+              />
+            </div>
+            <div className="max-h-[32rem] overflow-y-auto xl:max-h-[calc(100vh-11rem)]">
+              <PromptLibraryPanel />
+            </div>
+          </div>
         </div>
-        <div className="flex flex-col items-end gap-2 self-start sm:self-auto">
-          <button
-            type="button"
-            onClick={saveCurrentPrompt}
-            disabled={isSaving}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-brand px-5 py-2.5 text-sm font-semibold text-black transition hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {isSaving ? (
-              <Loader2 className="size-4 animate-spin" strokeWidth={2} />
+
+        <div className="min-w-0 flex-1">
+          <header className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <h1 className="texto-titulo-pagina text-foreground">
+                Prompt Lab
+              </h1>
+              <p className="texto-corpo-lg mt-2 max-w-2xl text-secondary">
+                Engineer high-performance prompts with real-time variable injection
+                and version control.
+              </p>
+            </div>
+            <div className="flex flex-col items-end gap-2 self-start sm:self-auto">
+              <Botao
+                tipo="primario"
+                icone="save"
+                label={isSaving ? "Saving…" : "Save"}
+                carregando={isSaving}
+                onClick={saveCurrentPrompt}
+                className="shrink-0 px-5"
+              />
+              {saveError ? (
+                <p className="texto-legenda text-danger">{saveError}</p>
+              ) : null}
+            </div>
+          </header>
+
+          <div className="mb-6">
+            {promptId ? (
+              <div>
+                <h2 className="texto-titulo-secao text-foreground">
+                  Edit prompt
+                </h2>
+
+                <p className="texto-mono mt-1 text-muted">
+                  ID: {promptId}
+                </p>
+              </div>
             ) : (
-              <Save className="size-4" strokeWidth={1.75} />
-            )}
-            {isSaving ? "Saving…" : "Save"}
-          </button>
-          {saveError ? (
-            <p className="text-xs text-rose-400">{saveError}</p>
-          ) : null}
-        </div>
-      </header>
-
-      <div className="mb-6">
-        {promptId ? (
-          <div>
-            <h2 className="text-xl font-semibold text-zinc-200">
-              Edit prompt
-            </h2>
-
-            <p className="mt-1 font-mono text-xs text-zinc-500">
-              ID: {promptId}
-            </p>
-          </div>
-        ) : (
-          <h2 className="text-xl font-semibold text-zinc-200">
-            Create new prompt
-          </h2>
-        )}
-      </div>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <div>
-            <label
-              htmlFor="prompt-name"
-              className="mb-2 block text-xs font-medium uppercase tracking-wide text-brand"
-            >
-              Prompt name
-            </label>
-            <input
-              id="prompt-name"
-              type="text"
-              value={promptName}
-              onChange={(e) => setPromptName(e.target.value)}
-              placeholder="e.g., Customer Support Optimizer v2"
-              className="w-full rounded-lg border border-stroke bg-surface-input px-4 py-2.5 text-sm font-medium text-foreground placeholder:text-muted shadow-sm transition-colors focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="prompt-type"
-              className="mb-2 block text-xs font-medium uppercase tracking-wide text-brand"
-            >
-              Prompt type
-            </label>
-            <Select
-              id="prompt-type"
-              value={promptType}
-              onChange={setPromptType}
-              options={PROMPT_TYPE_OPTIONS}
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="short-description"
-              className="mb-2 block text-xs font-medium uppercase tracking-wide text-brand"
-            >
-              Short description
-            </label>
-            <textarea
-              id="short-description"
-              value={shortDescription}
-              onChange={(e) => setShortDescription(e.target.value)}
-              placeholder="Briefly describe the intent of this model interaction..."
-              rows={3}
-              className="w-full resize-y rounded-lg border border-stroke bg-surface-input px-4 py-2.5 text-sm font-medium text-foreground placeholder:text-muted shadow-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="prompt-content"
-              className="mb-2 block text-xs font-medium uppercase tracking-wide text-brand"
-            >
-              Prompt content
-            </label>
-            <textarea
-              id="prompt-content"
-              value={promptContent}
-              onChange={(e) => setPromptContent(e.target.value)}
-              placeholder="Write your prompt here. Use {{variable_name}} for variables."
-              className="min-h-[400px] w-full resize-y overflow-y-auto rounded-lg border border-stroke bg-black/40 px-4 py-3 font-mono text-sm leading-relaxed text-zinc-100 placeholder:text-muted focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
-            />
-          </div>
-        </div>
-
-        <aside className="lg:col-span-1">
-          {/* <div className="sticky top-24 space-y-4"> */}
-          <div className=" top-24 space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-xs font-medium uppercase tracking-wide text-brand">
-                Available variables
+              <h2 className="texto-titulo-secao text-foreground">
+                Create new prompt
               </h2>
-              <span className="rounded-full border border-brand/40 bg-brand/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-brand">
-                {detectedCount} detected
-              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <div>
+                <label
+                  htmlFor="prompt-name"
+                  className="texto-rotulo mb-2 block text-brand"
+                >
+                  Prompt name
+                </label>
+                <input
+                  id="prompt-name"
+                  type="text"
+                  value={promptName}
+                  onChange={(e) => setPromptName(e.target.value)}
+                  placeholder="e.g., Customer Support Optimizer v2"
+                  className="texto-corpo-medio w-full rounded-8 border border-stroke bg-surface-card px-4 py-2.5 text-foreground placeholder:text-muted shadow-sm transition-colors focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="prompt-type"
+                  className="texto-rotulo mb-2 block text-brand"
+                >
+                  Prompt type
+                </label>
+                <Select
+                  id="prompt-type"
+                  value={promptType}
+                  onChange={setPromptType}
+                  options={PROMPT_TYPE_OPTIONS}
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="short-description"
+                  className="texto-rotulo mb-2 block text-brand"
+                >
+                  Short description
+                </label>
+                <textarea
+                  id="short-description"
+                  value={shortDescription}
+                  onChange={(e) => setShortDescription(e.target.value)}
+                  placeholder="Briefly describe the intent of this model interaction..."
+                  rows={3}
+                  className="texto-corpo-medio w-full resize-y rounded-8 border border-stroke bg-surface-card px-4 py-2.5 text-foreground placeholder:text-muted shadow-sm focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="prompt-content"
+                  className="texto-rotulo mb-2 block text-brand"
+                >
+                  Prompt content
+                </label>
+                <textarea
+                  id="prompt-content"
+                  value={promptContent}
+                  onChange={(e) => setPromptContent(e.target.value)}
+                  placeholder="Write your prompt here. Use {{variable_name}} for variables."
+                  className="texto-mono min-h-[400px] w-full resize-y overflow-y-auto rounded-8 border border-stroke bg-surface-card px-4 py-3 text-foreground placeholder:text-muted focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+                />
+              </div>
             </div>
 
-            <ul className="space-y-3">
-              {requiredVariables.map((v) => {
-                const used = promptContent.includes(`{{${v.name}}}`);
-                return (
-                  <li key={v.id}>
-                    <div
-                      className={`rounded-lg border p-4 transition-colors ${used
-                        ? "border-brand bg-brand/5 shadow-[0_0_0_1px_rgb(34_197_94_/_0.15)]"
-                        : "border-stroke bg-black/30 shadow-sm"
-                        }`}
-                    >
-                      <h3
-                        className={`font-mono text-sm font-semibold ${used ? "text-brand" : "text-zinc-400"
-                          }`}
-                      >
-                        {`{{${v.name}}}`}
-                      </h3>
-                      <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-                        {v.description}
-                      </p>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        </aside>
-      </div>
-      {promptId ? (
-        <div className="mt-10 flex justify-end">
-          <button
-            type="button"
-            onClick={async () => {
-              const confirmed = await confirm({
-                title: "Excluir prompt?",
-                description: "Este prompt será removido. Esta ação não pode ser desfeita.",
-                confirmLabel: "Excluir",
-                danger: true,
-              });
-              if (!confirmed) return;
+            <aside className="lg:col-span-1">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="texto-rotulo text-brand">
+                    Available variables
+                  </h2>
+                  <span className="texto-micro rounded-pilula border border-brand/40 bg-brand/10 px-2 py-0.5 uppercase text-brand">
+                    {detectedCount} detected
+                  </span>
+                </div>
 
-              await removePrompt(promptId);
-              newPrompt();
-            }}
-            className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
-          >
-            <Trash2 className="size-4" strokeWidth={1.75} />
-            Delete
-          </button>
+                <ul className="space-y-3">
+                  {requiredVariables.map((v) => {
+                    const used = promptContent.includes(`{{${v.name}}}`);
+                    return (
+                      <li key={v.id}>
+                        <div
+                          className={`rounded-8 border p-4 transition-colors ${used
+                            ? "border-brand bg-brand/5 ring-1 ring-brand/20"
+                            : "border-stroke bg-surface-card shadow-sm"
+                            }`}
+                        >
+                          <h3
+                            className={`texto-mono ${used ? "text-brand" : "text-secondary"
+                              }`}
+                          >
+                            {`{{${v.name}}}`}
+                          </h3>
+                          <p className="texto-corpo-sm mt-1.5 text-muted">
+                            {v.description}
+                          </p>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </aside>
+          </div>
+          {promptId ? (
+            <div className="mt-10 flex justify-end">
+              <Botao
+                tipo="perigo"
+                icone="trash"
+                label="Delete"
+                onClick={async () => {
+                  const confirmed = await confirm({
+                    title: "Excluir prompt?",
+                    description: "Este prompt será removido. Esta ação não pode ser desfeita.",
+                    confirmLabel: "Excluir",
+                    danger: true,
+                  });
+                  if (!confirmed) return;
+
+                  await removePrompt(promptId);
+                  newPrompt();
+                }}
+              />
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </div>
     </div>
   );
 }

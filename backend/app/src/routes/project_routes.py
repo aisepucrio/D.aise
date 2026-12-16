@@ -50,6 +50,27 @@ def get_projects():
     return jsonify(projects)
 
 
+# ================================= FIXAR / DESAFIXAR PROJETO =================================
+@project_bp.route("/<string:folder_name>/pin", methods=["PATCH"])
+def pin_project(folder_name):
+    """Atualiza se um projeto está fixado (is_pinned) para o usuário atual."""
+    data = request.get_json(silent=True) or {}
+    is_pinned = data.get("is_pinned")
+    if not isinstance(is_pinned, bool):
+        return jsonify({"error": "is_pinned deve ser booleano (true ou false)."}), 400
+
+    control = ProjectControl()
+    updated = control.set_project_pinned(folder_name, is_pinned)
+    if updated is None:
+        return jsonify({"error": f"Projeto '{folder_name}' não encontrado."}), 404
+
+    return jsonify({
+        "folder_name": folder_name,
+        "is_pinned": updated["is_pinned"],
+        "project": updated,
+    }), 200
+
+
 # ================================= ESCOLHER REPOSITÓRIO LOCAL =================================
 # @project_bp.route("/choose_project", methods=["GET"])
 @project_bp.route("/choose_local_repository", methods=["GET"])
